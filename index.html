@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; media-src blob:; manifest-src 'self'; connect-src 'none'; worker-src 'self'; form-action 'none'; base-uri 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Year in Reps: your workout year in review</title>
+    <meta
+      name="description"
+      content="A free workout recap of your year in the gym, on the road or on the mat. Use an export or screenshot from Strong, Hevy, Strava, Apple Health or any app. Private, on your device."
+    />
+    <meta name="theme-color" content="#1E0B38" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Year in Reps: your workout year in review" />
+    <meta
+      property="og:description"
+      content="A free workout recap of your year in the gym, on the road or on the mat. Use an export or screenshot from Strong, Hevy, Strava, Apple Health or any app. Private, on your device."
+    />
+    <meta property="og:image" content="https://yearinreps.com/assets/img/share.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://yearinreps.com/" />
+    <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/img/icon-180.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="preload" href="assets/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/css/fonts.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/app.css" />
+    <script type="module" src="assets/js/site.js"></script>
+    <link rel="modulepreload" href="assets/js/main.js" />
+    <script type="module" src="assets/js/start.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Year in Reps",
+        "url": "https://yearinreps.com/",
+        "description": "Turns workout exports and screenshots into a yearly recap you can swipe through and share.",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "Any",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "author": {
+          "@type": "Person",
+          "name": "Cindy Steward",
+          "url": "https://github.com/cindysteward"
+        }
+      }
+    </script>
+  </head>
+  <body class="home-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="./"
+        ><svg viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="24" fill="currentColor" />
+          <path
+            d="M24.0 4.8L24.0 6.0M33.6 7.4L32.6 9.2M40.6 14.4L38.1 15.9M43.2 24.0L39.4 24.0M40.6 33.6L36.6 31.3M33.6 40.6L30.8 35.8M24.0 43.2L24.0 36.8M14.4 40.6L18.1 34.3M7.4 33.6L14.5 29.5M4.8 24.0L13.9 24.0M7.4 14.4L16.0 19.4M14.4 7.4L19.8 16.7"
+            fill="none"
+            stroke-width="3.6"
+            stroke-linecap="round"
+          /></svg
+        ><span class="wordmark"><span>Year in</span> <span>Reps</span></span></a
+      >
+      <nav aria-label="Main">
+        <a href="how-to-export.html">Get your file</a><a href="privacy.html">Privacy</a>
+      </nav>
+    </header>
+    <p id="start-error" class="no-script" hidden>
+      This page could not start. Check your connection and update your browser. On an iPhone or iPad
+      you need iOS 16.4 or newer.
+    </p>
+    <p id="in-app-note" hidden>
+      You opened this inside another app. Open the menu of this window and choose to open it in your
+      browser, so saving works best.
+    </p>
+    <main id="main">
+      <div id="home">
+        <section class="hero">
+          <div>
+            <h1>
+              <span class="hero-line hero-line--first">Your year</span>
+              <span class="hero-line hero-line--second">in reps.</span>
+            </h1>
+            <p class="lead">
+              A workout recap for everyone who moves. Add an export or a few screenshots from your
+              app, or tap the days you trained, and get your year back as stories to swipe through
+              and share.
+            </p>
+            <p class="actions">
+              <a class="button button--lime" href="#start">Make mine</a
+              ><button type="button" class="button button--outline" id="demo-button">
+                Watch an example
+              </button>
+            </p>
+          </div>
+          <div class="hero-card">
+            <canvas
+              id="hero-canvas"
+              width="540"
+              height="960"
+              role="img"
+              aria-label="Example stories playing: a spirit animal, a workout count and a favourite training day"
+            ></canvas>
+          </div>
+        </section>
+        <section class="start" id="start">
+          <h2>Add your workouts</h2>
+          <p class="section-intro">
+            An export from your app gives the richest recap. Screenshots of your history work too,
+            and you can add everything together. Workouts that show up twice are counted once.
+          </p>
+          <div class="start-columns">
+            <div>
+              <label class="drop-zone" id="drop-zone"
+                ><input type="file" id="file-input" multiple /><span class="drop-title"
+                  >Files or screenshots</span
+                ><span
+                  >Tap to choose, or drop them here. CSV, Excel, zip, Apple Health, GPX, TCX, FIT,
+                  JSON, JPG and PNG all work.</span
+                ></label
+              >
+              <p class="privacy-note">
+                Files and pictures are read on this device and go nowhere else.
+              </p>
+              <ul id="file-list" aria-live="polite"></ul>
+              <p id="merged-note" class="file-note" aria-live="polite"></p>
+            </div>
+            <div>
+              <details id="calendar">
+                <summary>No app or export? Tap the days you trained</summary>
+                <div class="details-body">
+                  <div class="field-row">
+                    <label for="calendar-activity"
+                      >What did you do?<select id="calendar-activity">
+                        <option>Gym</option>
+                        <option>Pilates</option>
+                        <option>Reformer pilates</option>
+                        <option>Yoga</option>
+                        <option>Run</option>
+                        <option>Cycling</option>
+                        <option>Swim</option>
+                        <option>Walk</option>
+                        <option>Hike</option>
+                        <option>Climbing</option>
+                        <option>Dance class</option>
+                        <option>Boxing</option>
+                        <option>Tennis</option>
+                        <option>Padel</option>
+                        <option>Football</option>
+                        <option>CrossFit</option>
+                        <option>Stairs</option>
+                        <option>Rowing</option>
+                        <option>Skating</option>
+                      </select></label
+                    ><label for="calendar-minutes"
+                      >Minutes<input
+                        id="calendar-minutes"
+                        type="number"
+                        inputmode="numeric"
+                        min="1"
+                        max="600"
+                        value="50"
+                    /></label>
+                  </div>
+                  <p class="hint">
+                    Every day you tap gets this activity. Change it at any time and keep tapping.
+                  </p>
+                  <fieldset class="calendar-weekly">
+                    <legend>Same days every week?</legend>
+                    <div id="calendar-weekdays" class="chips"></div>
+                    <button
+                      type="button"
+                      class="button button--small button--outline"
+                      id="calendar-fill"
+                    >
+                      Fill the whole year
+                    </button>
+                    <p class="hint">Then tap the days you skipped to take them off.</p>
+                  </fieldset>
+                  <div class="calendar-bar">
+                    <button
+                      type="button"
+                      class="button button--small button--outline"
+                      id="calendar-previous"
+                    >
+                      Earlier year</button
+                    ><strong id="calendar-year"></strong
+                    ><button
+                      type="button"
+                      class="button button--small button--outline"
+                      id="calendar-next"
+                    >
+                      Later year
+                    </button>
+                  </div>
+                  <div id="calendar-months"></div>
+                  <div class="calendar-bar">
+                    <span id="calendar-count" aria-live="polite"></span
+                    ><button
+                      type="button"
+                      class="button button--small button--outline"
+                      id="calendar-clear"
+                      hidden
+                    >
+                      Clear</button
+                    ><button type="button" class="button button--small" id="calendar-use">
+                      Use these days
+                    </button>
+                  </div>
+                </div>
+              </details>
+              <details>
+                <summary>Paste your notes</summary>
+                <div class="details-body">
+                  <label for="notes"
+                    >One workout per line, starting with a date. A table copied from a spreadsheet
+                    works too.</label
+                  ><textarea
+                    id="notes"
+                    rows="6"
+                    placeholder="12 Jan legs 45 min&#10;14 Jan run 5 km 31 min&#10;2026-01-17 reformer pilates 50 min"
+                  ></textarea
+                  ><button type="button" class="button button--small" id="notes-use">
+                    Use this text
+                  </button>
+                </div>
+              </details>
+              <details>
+                <summary>Fill in a spreadsheet</summary>
+                <div class="details-body">
+                  <p>
+                    Download the template, add a line per workout in Excel, Numbers or Google
+                    Sheets, save it as CSV and add it here.
+                  </p>
+                  <button type="button" class="button button--small" id="template-button">
+                    Download the template
+                  </button>
+                </div>
+              </details>
+              <p class="help-link">
+                <a href="how-to-export.html">Where do I find the export in my app?</a>
+              </p>
+            </div>
+          </div>
+          <div id="setup" hidden>
+            <h3>Set it up</h3>
+            <fieldset>
+              <legend>Which period?</legend>
+              <div id="period-options" class="chips"></div>
+              <p id="period-note" class="hint" aria-live="polite"></p>
+            </fieldset>
+            <div class="field-row field-row--three">
+              <label for="visitor-name"
+                >Name on the cards, if you want one<input
+                  id="visitor-name"
+                  type="text"
+                  maxlength="24"
+                  autocomplete="off"
+              /></label>
+              <fieldset>
+                <legend>Weight</legend>
+                <div class="chips">
+                  <label class="chip"
+                    ><input type="radio" name="weight-unit" value="kg" data-unit="weight" /><span
+                      >kg</span
+                    ></label
+                  ><label class="chip"
+                    ><input type="radio" name="weight-unit" value="lb" data-unit="weight" /><span
+                      >lb</span
+                    ></label
+                  >
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Distance</legend>
+                <div class="chips">
+                  <label class="chip"
+                    ><input
+                      type="radio"
+                      name="distance-unit"
+                      value="km"
+                      data-unit="distance"
+                    /><span>km</span></label
+                  ><label class="chip"
+                    ><input
+                      type="radio"
+                      name="distance-unit"
+                      value="mi"
+                      data-unit="distance"
+                    /><span>miles</span></label
+                  >
+                </div>
+              </fieldset>
+            </div>
+            <p class="actions">
+              <button type="button" class="button button--big" id="play-button">
+                Play my recap</button
+              ><button type="button" class="button button--big button--outline" id="studio-button">
+                Go straight to the pictures
+              </button>
+            </p>
+          </div>
+        </section>
+        <section class="apps">
+          <h2>Bring any app</h2>
+          <p class="app-wall">
+            <b class="app-name app-name--1">Strong</b> <b class="app-name app-name--2">Hevy</b>
+            <b class="app-name app-name--3">Strava</b>
+            <b class="app-name app-name--4">Apple Health</b>
+            <b class="app-name app-name--5">Lyfta</b> <b class="app-name app-name--6">Garmin</b>
+            <b class="app-name app-name--7">Fitbit</b> <b class="app-name app-name--8">FitNotes</b>
+            <b class="app-name app-name--9">Peloton</b>
+            <b class="app-name app-name--10">Samsung Health</b>
+          </p>
+          <div class="text-columns">
+            <p>
+              Apple Fitness and most watches save their workouts in Apple Health, so that one export
+              often covers everything.
+            </p>
+            <p>
+              Something else? If your app can give you a file with dates in it, there is a good
+              chance it works. When the columns look unfamiliar we ask you which is which. And there
+              is always a screenshot.
+            </p>
+          </div>
+          <p><a class="button" href="how-to-export.html">Get your file, step by step</a></p>
+        </section>
+        <section class="offline">
+          <h2>Go offline and try it</h2>
+          <div class="text-columns">
+            <p>
+              Once this page is open you can switch to airplane mode and everything keeps working.
+              Reading the file, making the stories and saving the pictures all happen inside your
+              browser. Only the screenshot reader has to load once before you go offline.
+            </p>
+            <p>
+              There are no accounts, cookies or visitor statistics here, and the page is locked so
+              it cannot send your data out. Close the tab and your workouts are gone from it.
+            </p>
+          </div>
+          <p><a class="button button--lime" href="privacy.html">Read the privacy page</a></p>
+        </section>
+        <section class="questions">
+          <h2>Good to know</h2>
+          <details>
+            <summary>Can I use it in the middle of the year?</summary>
+            <p>
+              Yes. The calendar year is the default, and you can switch to the last 6 months, 3
+              months or month. Older years in your file show up as well.
+            </p>
+          </details>
+          <details>
+            <summary>Can I use screenshots?</summary>
+            <p>
+              Yes. Open the history list in your app, so that names and dates are on the screen, and
+              take as many screenshots as you need. You get a list of what we read and can fix
+              anything before it counts. A picture with only totals won&#8217;t work, because it
+              doesn&#8217;t say when you trained.
+            </p>
+          </details>
+          <details>
+            <summary>How is my spirit animal picked?</summary>
+            <p>
+              By fixed rules, from what you do and when you do it. Lots of running points to the
+              hare, training late to the owl, a huge range of exercises to the octopus. It is for
+              fun and says nothing about your health.
+            </p>
+          </details>
+          <details>
+            <summary>How do you count weight lifted?</summary>
+            <p>
+              Weight times repetitions, added up over all your sets. Assisted exercises are left out
+              because the number there is help you received. Dumbbells count the way you logged
+              them.
+            </p>
+          </details>
+          <details>
+            <summary>Why are some stories missing?</summary>
+            <p>
+              Stories only appear when your file has something to say about them. No distances means
+              no distance story. Files that hold dates without times skip the time of day.
+            </p>
+          </details>
+          <details>
+            <summary>What is never shown?</summary>
+            <p>
+              Body weight, measurements, calories, heart rate, your notes and your routes. Any text
+              in brackets behind an exercise name is dropped because gym names tend to live there.
+            </p>
+          </details>
+          <details>
+            <summary>Can I put it over my own photo?</summary>
+            <p>
+              Yes. In the picture studio, open the photo overlay, choose your stats and colours,
+              then add a photo or save it with a see-through background.
+            </p>
+          </details>
+        </section>
+        <section class="thanks" id="thanks">
+          <canvas id="thanks-canvas" width="720" height="720" aria-hidden="true"></canvas>
+          <div>
+            <h2>Thanks for visiting!</h2>
+            <p>
+              There is no counter and no login here, so I never get to see who came by. That makes
+              this the only place to say it: thank you for being here, and well done for every
+              single time you showed up this year.
+            </p>
+            <p>
+              If your recap made you smile, you can buy me a protein shake or leave a star on
+              GitHub. Sending it to the person you train with makes me just as happy.
+            </p>
+            <p class="signature">Cindy</p>
+            <p class="actions">
+              <a class="button" data-link="donateUrl" hidden rel="noopener"
+                >Buy me a protein shake</a
+              ><a class="button button--outline" data-link="repoUrl" hidden rel="noopener"
+                >Star it on GitHub</a
+              ><button type="button" class="button button--outline" id="site-share">
+                Send it to a friend
+              </button>
+            </p>
+          </div>
+        </section>
+      </div>
+      <section id="studio" hidden>
+        <div class="studio-header">
+          <h2 id="studio-title" tabindex="-1">Keep your favourites</h2>
+          <p class="actions">
+            <button type="button" class="button button--small" id="studio-replay">Play again</button
+            ><button type="button" class="button button--small button--outline" id="studio-back">
+              Change files or period
+            </button>
+          </p>
+        </div>
+        <div class="studio-columns">
+          <canvas id="preview" width="720" height="1280" role="img"></canvas>
+          <div class="studio-controls">
+            <h3 id="card-name"></h3>
+            <div id="palette-controls">
+              <fieldset>
+                <legend>Colours</legend>
+                <div id="palettes" class="swatches swatches--palettes"></div>
+              </fieldset>
+              <p class="actions">
+                <button
+                  type="button"
+                  class="button button--small button--outline"
+                  id="palette-apply"
+                >
+                  Use on all stories</button
+                ><button
+                  type="button"
+                  class="button button--small button--outline"
+                  id="palette-reset"
+                >
+                  Original colours
+                </button>
+              </p>
+            </div>
+            <div id="overlay-controls" hidden>
+              <fieldset>
+                <legend>Show</legend>
+                <div id="overlay-stats" class="chips"></div>
+                <div class="chips">
+                  <label class="chip"
+                    ><input type="checkbox" id="overlay-title" checked /><span>Title</span></label
+                  ><label class="chip"
+                    ><input type="checkbox" id="overlay-calendar" checked /><span
+                      >Calendar</span
+                    ></label
+                  >
+                </div>
+              </fieldset>
+              <div class="field-row">
+                <fieldset>
+                  <legend>Text</legend>
+                  <div id="text-colors" class="swatches"></div>
+                </fieldset>
+                <fieldset>
+                  <legend>Accent</legend>
+                  <div id="accent-colors" class="swatches"></div>
+                </fieldset>
+              </div>
+              <div class="field-row">
+                <label for="overlay-size"
+                  >Size<input
+                    type="range"
+                    id="overlay-size"
+                    min="50"
+                    max="140"
+                    value="100" /></label
+                ><label for="overlay-position"
+                  >Up or down<input type="range" id="overlay-position" min="0" max="100" value="50"
+                /></label>
+              </div>
+              <p class="actions">
+                <label class="button button--small button--outline file-button"
+                  ><input type="file" id="photo-input" accept="image/*" />Add my photo</label
+                ><button
+                  type="button"
+                  class="button button--small button--outline"
+                  id="photo-remove"
+                  hidden
+                >
+                  Remove photo
+                </button>
+              </p>
+              <p class="hint">
+                Without a photo the background is see-through, ready to place on a picture in
+                Instagram.
+              </p>
+            </div>
+            <p class="actions studio-actions">
+              <button type="button" class="button button--big" id="share-button">Share</button
+              ><button type="button" class="button button--big button--outline" id="save-button">
+                Save picture</button
+              ><button type="button" class="button button--small button--outline" id="video-button">
+                Make a video</button
+              ><button type="button" class="button button--small" id="video-save" hidden>
+                Save the video
+              </button>
+            </p>
+            <p class="hint" id="share-hint" hidden>
+              On an iPhone, choose Save Image to put it in your photos.
+            </p>
+          </div>
+        </div>
+        <div class="studio-overview">
+          <div class="studio-header">
+            <h3>All your stories</h3>
+            <button type="button" class="button button--small" id="save-all-button">
+              Save all as zip
+            </button>
+          </div>
+          <div id="thumbnails"></div>
+        </div>
+      </section>
+    </main>
+    <dialog id="player" aria-label="Your recap">
+      <div id="player-frame">
+        <canvas id="player-canvas" aria-hidden="true"></canvas>
+        <div id="player-progress" aria-hidden="true"></div>
+        <div class="player-controls">
+          <button type="button" id="player-pause" aria-label="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="icon-pause" d="M8.500 6v12M15.500 6v12" />
+              <path class="icon-play" d="M8 5.500v13l10.500-6.500z" />
+            </svg></button
+          ><button type="button" id="player-save" aria-label="Save or share this story">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v11m0-11L7.500 7.500M12 3l4.500 4.500M5 13v7h14v-7" />
+            </svg></button
+          ><button type="button" id="player-close" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+      </div>
+      <div class="player-navigation">
+        <button type="button" id="player-previous" class="button button--small">Back</button
+        ><button type="button" id="player-next" class="button button--small button--lime">
+          Next</button
+        ><button type="button" id="player-skip" class="button button--small button--outline">
+          To the pictures
+        </button>
+      </div>
+      <p id="player-description" class="visually-hidden" aria-live="polite"></p>
+    </dialog>
+    <dialog id="picture-sheet" aria-labelledby="picture-sheet-title">
+      <h2 id="picture-sheet-title">Press and hold to save</h2>
+      <p>This browser blocks downloads. Hold your finger on a picture and choose Save.</p>
+      <div id="picture-sheet-list"></div>
+      <p class="actions">
+        <button type="button" class="button button--lime" id="picture-sheet-close">Done</button>
+      </p>
+    </dialog>
+    <p id="message" role="status"></p>
+    <noscript
+      ><p class="no-script">
+        Year in Reps makes everything inside your browser, so it needs JavaScript to run.
+      </p></noscript
+    >
+    <footer class="site-footer">
+      <p class="footer-wordmark wordmark" aria-hidden="true">
+        <span>Year in</span> <span>Reps</span>
+      </p>
+      <div class="footer-columns">
+        <p>
+          Made for people who move, in whatever way they do. Free, and it stays on your device.<br />Made
+          by <a data-link="authorUrl" rel="noopener">Cindy Steward</a>.<br />Say hello at
+          <span data-config="email"></span>.
+        </p>
+        <nav aria-label="Footer">
+          <a href="how-to-export.html">Get your file</a><a href="privacy.html">Privacy</a
+          ><a href="terms.html">Terms</a><a href="about.html">About and contact</a
+          ><a href="accessibility.html">Accessibility</a
+          ><a data-link="repoUrl" hidden rel="noopener">Star it on GitHub</a
+          ><a data-link="donateUrl" hidden rel="noopener">Buy me a protein shake</a>
+        </nav>
+      </div>
+      <p class="footer-note">
+        Year in Reps is independent. It is not connected to or endorsed by any of the apps, watches
+        or brands named on this site. Their names belong to their owners.
+      </p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+name: My file or screenshot doesn't load
+description: Something from your app can't be read
+labels: [import]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Thanks for telling me. Everything you write here is public, so please don't add your
+        workout file or screenshots.
+  - type: input
+    id: app
+    attributes:
+      label: Which app or watch is it from?
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: What did you see on the screen?
+    validations:
+      required: true
+  - type: textarea
+    id: header
+    attributes:
+      label: The first line of the file, with only the column names
+      description: Open the file in a text editor or Excel to see it. Leave out your workouts.
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser

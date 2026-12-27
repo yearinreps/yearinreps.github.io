@@ -1,0 +1,25 @@
+{
+  "name": "year-in-reps",
+  "version": "1.0.0",
+  "description": "Turns workout exports and screenshots into swipeable stories, entirely in the browser.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "npx --yes serve@14 .",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test",
+    "check": "npm run lint && npm run format:check && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "eslint-plugin-jsdoc": "^50.0.0",
+    "globals": "^15.0.0",
+    "prettier": "^3.3.0"
+  }
+}

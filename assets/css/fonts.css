@@ -1,0 +1,65 @@
+/*
+ * Anybody and Gabarito, both under the SIL Open Font Licence. They are hosted here so that no
+ * font service sees the visitors. The Flex families are fixed widths of Anybody for the canvas.
+ */
+@font-face {
+  font-display: swap;
+  font-family: Gabarito;
+  font-weight: 400 900;
+  src: url('../fonts/gabarito.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: Anybody;
+  font-stretch: 50% 150%;
+  font-weight: 100 900;
+  src: url('../fonts/anybody.woff2') format('woff2');
+}
+@font-face {
+  font-display: block;
+  font-family: Flex50;
+  font-weight: 900;
+  src: url('../fonts/flex-50.woff2') format('woff2');
+}
+@font-face {
+  font-display: block;
+  font-family: Flex65;
+  font-weight: 900;
+  src: url('../fonts/flex-65.woff2') format('woff2');
+}
+@font-face {
+  font-display: block;
+  font-family: Flex80;
+  font-weight: 900;
+  src: url('../fonts/flex-80.woff2') format('woff2');
+}
+@font-face {
+  font-display: block;
+  font-family: Flex95;
+  font-weight: 900;
+  src: url('../fonts/flex-95.woff2') format('woff2');
+}
+@font-face {
+  font-display: block;
+  font-family: Flex110;
+  font-weight: 900;
+  src: url('../fonts/flex-110.woff2') format('woff2');
+}
+@font-face {
+  font-display: block;
+  font-family: Flex125;
+  font-weight: 900;
+  src: url('../fonts/flex-125.woff2') format('woff2');
+}
+@font-face {
+  font-display: block;
+  font-family: Flex140;
+  font-weight: 900;
+  src: url('../fonts/flex-140.woff2') format('woff2');
+}
+@font-face {
+  font-display: block;
+  font-family: Flex150;
+  font-weight: 900;
+  src: url('../fonts/flex-150.woff2') format('woff2');
+}

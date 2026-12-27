@@ -1,0 +1,331 @@
+/**
+ * @file Holds everything the visitor added and chose. Nothing is saved or sent anywhere.
+ *
+ * @typedef {object} AddedFile
+ * @property {number} id Unique id.
+ * @property {string} name File name.
+ * @property {'reading'|'review'|'ready'|'failed'} status Reading status.
+ * @property {File} [file] Original file, kept to read it again with other units.
+ * @property {string} [pastedText] Text pasted by the visitor.
+ * @property {File[]} [pictures] Screenshots that were added together.
+ * @property {import('../import/screenshotText.js').WorkoutDraft[]} [drafts] Workouts to check.
+ * @property {object} options Reader options.
+ * @property {import('../import/session.js').Session[]} sessions Sessions found.
+ * @property {object} [result] Import result.
+ * @property {import('../import/errors.js').ImportError} [error] Why reading failed.
+ */
+import { availableCards, defaultPalette } from '../cards/index.js';
+import { defaultOverlayStats } from '../cards/overlay.js';
+import { config } from '../config.js';
+import { createDemoSessions } from '../demo.js';
+import { createFormatter } from '../format.js';
+import { categorizeActivity } from '../import/activities.js';
+import { ImportError } from '../import/errors.js';
+import { isPicture, readFile, readPastedText, readScreenshots } from '../import/index.js';
+import { mergeSessions } from '../import/merge.js';
+import { createSession } from '../import/session.js';
+import { listPeriods } from '../stats/periods.js';
+import { summarize } from '../stats/summary.js';
+
+const MAX_NAME_LENGTH = 24;
+
+/**
+ * Guesses the units from the language and time zone of the device.
+ * @returns {import('../format.js').Units} Units.
+ */
+function detectUnits() {
+  const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
+  const isAmerican =
+    navigator.language === 'en-US' && /^(America|US|Pacific\/Honolulu)/.test(timeZone);
+  return isAmerican ? { weight: 'lb', distance: 'mi' } : { weight: 'kg', distance: 'km' };
+}
+
+/** Single source of truth for the interface. Emits "change" when the data changes. */
+export class RecapStore extends EventTarget {
+  /**
+   * @param {object} text Language file.
+   */
+  constructor(text) {
+    super();
+    this.text = text;
+    this.units = detectUnits();
+    this.files = [];
+    this.sessions = [];
+    this.mergedCount = 0;
+    this.periods = [];
+    this.periodId = null;
+    this.hasChosenPeriod = false;
+    this.summary = null;
+    this.visitorName = '';
+    this.paletteByCard = new Map();
+    this.overlay = {
+      stats: [],
+      showsTitle: true,
+      showsCalendar: true,
+      textColor: '#FFFFFF',
+      accentColor: '#CBFF3C',
+      photo: null,
+      scale: 1,
+      position: 0.5,
+    };
+    this.nextFileId = 1;
+  }
+
+  /**
+   * @returns {boolean} Whether there is something to show.
+   */
+  get hasRecap() {
+    return this.summary !== null;
+  }
+
+  /**
+   * @returns {string[]} Ids of the cards the data supports.
+   */
+  get cards() {
+    return this.summary ? availableCards(this.summary) : [];
+  }
+
+  /**
+   * @returns {import('../cards/index.js').Recap} Everything a card needs.
+   */
+  get recap() {
+    return {
+      summary: this.summary,
+      text: this.text,
+      format: createFormatter(this.text.locale, this.units),
+      visitorName: this.visitorName,
+      brand: config.brand,
+    };
+  }
+
+  /**
+   * @returns {boolean} Whether closing the page would lose work done by hand.
+   */
+  get hasManualWork() {
+    return this.files.some(({ status, result }) => {
+      const isTyped = ['calendar', 'screenshot'].includes(result?.source);
+      return status === 'review' || isTyped;
+    });
+  }
+
+  /** Tells the interface that something changed. */
+  notify() {
+    this.dispatchEvent(new Event('change'));
+  }
+
+  /**
+   * Registers a new source and removes the example.
+   * @param {object} values Known properties.
+   * @returns {AddedFile} The new entry.
+   */
+  addEntry(values) {
+    const entry = { id: this.nextFileId, status: 'reading', options: {}, sessions: [], ...values };
+    this.nextFileId++;
+    this.files = this.files.filter(({ result }) => result?.source !== 'demo').concat(entry);
+    return entry;
+  }
+
+  /**
+   * Reads files one by one. Pictures are taken together, so there is one list to check.
+   * @param {File[]} files Files chosen by the visitor.
+   * @param {(entry: AddedFile, fraction: number) => void} onProgress Progress callback.
+   */
+  async addFiles(files, onProgress) {
+    const pictures = files.filter(isPicture);
+    for (const file of files.filter((candidate) => !isPicture(candidate))) {
+      const entry = this.addEntry({ name: file.name, file });
+      await this.read(entry, {}, (fraction) => onProgress(entry, fraction));
+    }
+    if (pictures.length) {
+      const name =
+        pictures.length === 1 ? pictures[0].name : this.text.interface.screenshots(pictures.length);
+      const entry = this.addEntry({ name, pictures });
+      await this.readPictures(entry, (fraction) => onProgress(entry, fraction));
+    }
+  }
+
+  /**
+   * Reads screenshots and leaves the result for the visitor to check.
+   * @param {AddedFile} entry Entry with pictures.
+   * @param {(fraction: number) => void} onProgress Progress callback.
+   */
+  async readPictures(entry, onProgress) {
+    this.notify();
+    try {
+      entry.drafts = await readScreenshots(entry.pictures, onProgress);
+      entry.status = 'review';
+    } catch (error) {
+      entry.error = error instanceof ImportError ? error : new ImportError('reader');
+      entry.status = 'failed';
+    }
+    this.notify();
+  }
+
+  /**
+   * Accepts the workouts of a screenshot after the visitor checked them.
+   * @param {AddedFile} entry Entry in review.
+   * @param {import('../import/screenshotText.js').WorkoutDraft[]} drafts Checked workouts.
+   */
+  acceptDrafts(entry, drafts) {
+    entry.drafts = drafts;
+    entry.sessions = drafts.map(({ date, name, ...draft }) => {
+      const category = categorizeActivity(name);
+      return createSession({
+        ...draft,
+        start: date,
+        name,
+        category: category === 'other' ? 'strength' : category,
+        source: 'screenshot',
+        fileId: entry.id,
+      });
+    });
+    entry.result = { source: 'screenshot', sessions: entry.sessions };
+    entry.status = 'ready';
+    this.rebuild();
+  }
+
+  /**
+   * Opens the list of a screenshot again.
+   * @param {AddedFile} entry Accepted entry.
+   */
+  reviewAgain(entry) {
+    entry.status = 'review';
+    this.rebuild();
+  }
+
+  /**
+   * Reads pasted text.
+   * @param {string} pastedText Text.
+   * @returns {Promise<AddedFile>} The entry.
+   */
+  async addPastedText(pastedText) {
+    const entry = this.addEntry({ name: this.text.sources.notes, pastedText });
+    await this.read(entry);
+    return entry;
+  }
+
+  /**
+   * Replaces the days marked on the calendar.
+   * @param {import('../import/session.js').Session[]} sessions Marked days.
+   */
+  setCalendarSessions(sessions) {
+    this.files = this.files.filter(({ result }) => result?.source !== 'calendar');
+    this.addReadyEntry(this.text.sources.calendar, 'calendar', sessions);
+  }
+
+  /** Loads the example. */
+  loadDemo() {
+    this.files = [];
+    this.addReadyEntry(this.text.sources.demo, 'demo', createDemoSessions());
+  }
+
+  /**
+   * Adds sessions that need no reading.
+   * @param {string} name Display name.
+   * @param {string} source Source id.
+   * @param {import('../import/session.js').Session[]} sessions Sessions.
+   */
+  addReadyEntry(name, source, sessions) {
+    this.addEntry({ name, status: 'ready', sessions, result: { source, sessions } });
+    this.rebuild();
+  }
+
+  /**
+   * Reads an entry, again if needed with other options.
+   * @param {AddedFile} entry Entry to read.
+   * @param {object} [options] Options to change.
+   * @param {(fraction: number) => void} [onProgress] Progress callback.
+   */
+  async read(entry, options = {}, onProgress = () => {}) {
+    Object.assign(entry.options, options);
+    entry.status = 'reading';
+    this.notify();
+    await new Promise((resolve) => setTimeout(resolve));
+    const readerOptions = { weightUnit: this.units.weight, ...entry.options };
+    try {
+      entry.result =
+        entry.pastedText === undefined
+          ? await readFile(entry.file, readerOptions, onProgress)
+          : readPastedText(entry.pastedText, readerOptions);
+      entry.sessions = entry.result.sessions.map((session) => ({ ...session, fileId: entry.id }));
+      entry.weightUnit = readerOptions.weightUnit;
+      entry.error = null;
+      entry.status = 'ready';
+    } catch (error) {
+      entry.error = error instanceof ImportError ? error : new ImportError('failed');
+      entry.sessions = [];
+      entry.status = 'failed';
+    }
+    this.rebuild();
+  }
+
+  /**
+   * Removes a source.
+   * @param {AddedFile} entry Entry to remove.
+   */
+  remove(entry) {
+    this.files = this.files.filter((file) => file !== entry);
+    this.rebuild();
+  }
+
+  /** Merges all sources and refreshes the periods. */
+  rebuild() {
+    const ready = this.files.filter(({ status }) => status === 'ready');
+    const { sessions, mergedCount } = mergeSessions(ready.map((entry) => entry.sessions));
+    const { periods, defaultId } = listPeriods(sessions);
+    this.sessions = sessions;
+    this.mergedCount = mergedCount;
+    this.periods = periods;
+    const isStillValid = periods.some(({ id, count }) => id === this.periodId && count > 0);
+    if (!this.hasChosenPeriod || !isStillValid) {
+      this.periodId = defaultId;
+      this.hasChosenPeriod = false;
+    }
+    this.refreshSummary();
+  }
+
+  /**
+   * Switches to another period.
+   * @param {string} periodId Period id.
+   */
+  choosePeriod(periodId) {
+    this.periodId = periodId;
+    this.hasChosenPeriod = true;
+    this.refreshSummary();
+  }
+
+  /** Recalculates the summary and resets choices that depend on it. */
+  refreshSummary() {
+    const period = this.periods.find(({ id }) => id === this.periodId);
+    this.summary = period ? summarize(this.sessions, period) : null;
+    this.paletteByCard.clear();
+    this.overlay.stats = this.summary ? defaultOverlayStats(this.recap) : [];
+    this.notify();
+  }
+
+  /**
+   * Changes the units shown on the cards.
+   * @param {Partial<import('../format.js').Units>} units Units to change.
+   */
+  setUnits(units) {
+    this.units = { ...this.units, ...units };
+    this.notify();
+  }
+
+  /**
+   * Stores the name shown on the cards.
+   * @param {string} name Name typed by the visitor.
+   */
+  setVisitorName(name) {
+    this.visitorName = name.trim().slice(0, MAX_NAME_LENGTH);
+  }
+
+  /**
+   * Returns the palette of a card.
+   * @param {string} cardId Card id.
+   * @returns {string} Palette id.
+   */
+  paletteOf(cardId) {
+    return this.paletteByCard.get(cardId) ?? defaultPalette(cardId, this.summary);
+  }
+}
