@@ -41,8 +41,10 @@ export default {
     'November',
     'December',
   ],
-  periodName: ({ year, months }) => (year ? String(year) : `Last ${monthSpan(months)}`),
-  periodSlug: ({ year, months }) => (year ? String(year) : `${months}-months`),
+  periodName: ({ year, months, isAllTime }) =>
+    isAllTime ? 'All time' : String(year ?? `Last ${monthSpan(months)}`),
+  periodSlug: ({ year, months, isAllTime }) =>
+    isAllTime ? 'all-time' : String(year ?? `${months}-months`),
   categories: {
     strength: 'Lifting',
     run: 'Running',
@@ -97,7 +99,12 @@ export default {
   cards: {
     opening: {
       name: 'Opening',
-      rollingTitle: ({ months }) => (months === 1 ? ['30', 'days'] : [String(months), 'months']),
+      rollingTitle: ({ months, isAllTime }) => {
+        if (isAllTime) {
+          return ['All', 'time'];
+        }
+        return months === 1 ? ['30', 'days'] : [String(months), 'months'];
+      },
       vibes: {
         lifter: 'Your year under the bar',
         runner: 'Your year on your feet',
@@ -110,7 +117,10 @@ export default {
       rolling: 'Your training, replayed',
       personal: (visitor) => `${visitor}\u2019s year in reps`,
       personalRolling: (visitor) => `${visitor}\u2019s training, replayed`,
-      total: (count) => `${count} ${plural(count, 'workout', 'workouts')} went into this.`,
+      total: (count, formatted) =>
+        `${formatted} ${plural(count, 'workout', 'workouts')} went into this.`,
+      since: (count, formatted, month, year) =>
+        `${formatted} ${plural(count, 'workout', 'workouts')} since ${month} ${year}.`,
     },
     workouts: {
       name: 'Workouts',
@@ -157,6 +167,8 @@ export default {
     month: {
       name: 'Busiest month',
       line: (count) => `${count} ${plural(count, 'workout', 'workouts')}, your busiest month.`,
+      combinedLine: (count) =>
+        `${count} ${plural(count, 'workout', 'workouts')} in this month, all years together.`,
     },
     mix: {
       name: 'Your mix',
@@ -546,9 +558,16 @@ export default {
     },
     overlay: {
       name: 'Photo overlay',
-      gymTitle: ({ year, months }) => `My ${year ?? `last ${monthSpan(months)}`} in the gym`,
-      title: ({ year, months }) =>
-        year ? `My ${year} in training` : `My last ${monthSpan(months)}`,
+      gymTitle: ({ year, months, isAllTime }) =>
+        isAllTime
+          ? 'All my time in the gym'
+          : `My ${year ?? `last ${monthSpan(months)}`} in the gym`,
+      title: ({ year, months, isAllTime }) => {
+        if (isAllTime) {
+          return 'All my training';
+        }
+        return year ? `My ${year} in training` : `My last ${monthSpan(months)}`;
+      },
       stats: {
         workouts: 'Workouts',
         time: 'Time',

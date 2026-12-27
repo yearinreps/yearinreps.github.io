@@ -5,6 +5,7 @@
  * @property {string} id Unique id.
  * @property {number} [year] Calendar year, for year recaps.
  * @property {number} [months] Number of months, for rolling recaps.
+ * @property {boolean} [isAllTime] Whether the period covers every workout there is.
  * @property {Date} from First day.
  * @property {Date} to Day after the last one.
  * @property {number} count Number of sessions inside the period.
@@ -49,6 +50,14 @@ export function listPeriods(sessions, now = new Date()) {
         to: new Date(year + 1, 0, 1),
       }),
     );
+  const allTime = sessions.slice(0, 1).map(({ start }) =>
+    createPeriod({
+      id: 'all-time',
+      isAllTime: true,
+      from: addDays(start, 0),
+      to: addDays(now, 1),
+    }),
+  );
   const rolling = ROLLING_MONTHS.map((months) =>
     createPeriod({
       id: `months-${months}`,
@@ -59,5 +68,5 @@ export function listPeriods(sessions, now = new Date()) {
   );
   const wantedYear = now.getFullYear() - (now.getMonth() < MONTHS_THAT_LOOK_BACK ? 1 : 0);
   const preferred = years.find(({ year }) => year === wantedYear) ?? years[0] ?? rolling[0];
-  return { periods: [...years, ...rolling], defaultId: preferred.id };
+  return { periods: [...years, ...allTime, ...rolling], defaultId: preferred.id };
 }

@@ -19,6 +19,7 @@ const MIN_CARDIO_BLOCK_SECONDS = 120;
 const MIN_MIX_SHARE = 0.02;
 const TOP_EXERCISE_COUNT = 8;
 const MS_PER_DAY = 86400000;
+const MONTHS_PER_YEAR = 12;
 
 /**
  * Names the part of the day an hour belongs to.
@@ -69,7 +70,8 @@ function summarizeCategories(sessions, totalSeconds) {
 }
 
 /**
- * Counts sessions per weekday and per month.
+ * Counts sessions per weekday and per month. When all time spans more than a year, the same months
+ * of different years are added together.
  * @param {import('../import/session.js').Session[]} sessions Sessions.
  * @param {import('./periods.js').Period} period Period.
  * @param {Date} endDate Last day that has passed.
@@ -85,16 +87,24 @@ function summarizeCalendar(sessions, period, endDate) {
   }
   const mostSessions = Math.max(...weekdays);
   const firstMonth = monthNumber(period.from);
-  const months = Array.from({ length: monthNumber(endDate) - firstMonth + 1 }, (_, index) => ({
-    month: (firstMonth + index) % 12,
-    count: countByMonth[firstMonth + index] ?? 0,
-  }));
+  const monthCount = monthNumber(endDate) - firstMonth + 1;
+  const combinesYears = Boolean(period.isAllTime) && monthCount > MONTHS_PER_YEAR;
+  const months = combinesYears
+    ? Array.from({ length: MONTHS_PER_YEAR }, (_, month) => ({
+        month,
+        count: sessions.filter(({ start }) => start.getMonth() === month).length,
+      }))
+    : Array.from({ length: monthCount }, (_, index) => ({
+        month: (firstMonth + index) % MONTHS_PER_YEAR,
+        count: countByMonth[firstMonth + index] ?? 0,
+      }));
   return {
     weekdays,
     favoriteWeekday: weekdays.indexOf(mostSessions),
     hasWeekdayTie: weekdays.filter((count) => count === mostSessions).length > 1,
     months,
     bestMonth: maxBy(months, ({ count }) => count),
+    combinesYears,
   };
 }
 

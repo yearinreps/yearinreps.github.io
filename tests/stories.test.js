@@ -32,6 +32,22 @@ function summarizeDefault(sessions) {
 }
 
 /**
+ * Repeats the example workouts for several years.
+ * @param {number} yearCount Number of years.
+ * @returns {object[]} Sorted sessions.
+ */
+function createHistory(yearCount) {
+  const year = createDemoSessions(NOW).filter(({ start }) => start.getFullYear() === 2026);
+  return Array.from({ length: yearCount }, (_, index) => yearCount - 1 - index).flatMap((age) =>
+    year.map((session) => {
+      const start = new Date(session.start);
+      start.setFullYear(start.getFullYear() - age);
+      return { ...session, start };
+    }),
+  );
+}
+
+/**
  * Draws a story at several moments and checks the result.
  * @param {string} id Card id.
  * @param {object} summary Summary.
@@ -72,6 +88,23 @@ describe('statistics', () => {
     const { defaultId } = listPeriods(createDemoSessions(NOW), NOW);
     assert.equal(defaultId, 'year-2026');
   });
+
+  it('covers every workout with all time', () => {
+    const sessions = createHistory(6);
+    const { periods } = listPeriods(sessions, NOW);
+    const allTime = periods.find(({ isAllTime }) => isAllTime);
+    const summary = summarize(sessions, allTime, NOW);
+    assert.equal(allTime.count, sessions.length);
+    assert.equal(summary.sessionCount, sessions.length);
+    assert.equal(summary.months.length, 12);
+    const monthTotal = summary.months.reduce((total, { count }) => total + count, 0);
+    assert.equal(monthTotal, sessions.length);
+  });
+
+  it('offers no all time without workouts', () => {
+    const { periods } = listPeriods([], NOW);
+    assert.ok(!periods.some(({ isAllTime }) => isAllTime));
+  });
 });
 
 describe('stories', () => {
@@ -81,6 +114,19 @@ describe('stories', () => {
     const ids = availableCards(summary);
     assert.ok(ids.length > 10);
     ids.forEach((id) => checkCard(id, summary));
+  });
+
+  it('draws all time for short and long histories', () => {
+    for (const yearCount of [1, 2, 6, 15]) {
+      const sessions = createHistory(yearCount);
+      const { periods } = listPeriods(sessions, NOW);
+      const allTime = summarize(
+        sessions,
+        periods.find(({ isAllTime }) => isAllTime),
+        NOW,
+      );
+      availableCards(allTime).forEach((id) => checkCard(id, allTime));
+    }
   });
 
   it('draws every animal, kind and exercise', () => {

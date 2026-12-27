@@ -15,6 +15,8 @@ import {
   TOP,
 } from './layout.js';
 
+const MAX_MONTH_PLATES = 60;
+
 /** @type {import('./layout.js').Card} */
 export const weekdayCard = {
   id: 'weekday',
@@ -124,6 +126,16 @@ export const clockCard = {
   },
 };
 
+/**
+ * Describes the busiest month.
+ * @param {import('./layout.js').CardContext} context Card context.
+ * @returns {string} Sentence.
+ */
+function busiestMonthLine({ summary, text }) {
+  const { line, combinedLine } = text.cards.month;
+  return (summary.combinesYears ? combinedLine : line)(summary.bestMonth.count);
+}
+
 /** @type {import('./layout.js').Card} */
 export const monthCard = {
   id: 'month',
@@ -139,16 +151,17 @@ export const monthCard = {
       capHeight: 210,
       delay: 0.05,
     });
-    const line = text.cards.month.line(bestMonth.count);
+    const line = busiestMonthLine({ summary, text });
     painter.paragraph(line, { x: LEFT, y: TOP + titleHeight + 44, size: 50, delay: 0.5 });
 
     const base = 1610;
     const column = CONTENT_WIDTH / months.length;
-    const plateHeight = Math.min(34, 800 / bestMonth.count);
+    const workoutsPerPlate = Math.ceil(bestMonth.count / MAX_MONTH_PLATES);
+    const plateHeight = Math.min(34, (800 * workoutsPerPlate) / bestMonth.count);
     const plateWidth = Math.min(column * 0.86, 170);
     months.forEach((entry, index) => {
       const center = LEFT + column * (index + 0.5);
-      for (let plate = 0; plate < entry.count; plate++) {
+      for (let plate = 0; plate < entry.count / workoutsPerPlate; plate++) {
         const drop = easeOut((painter.time - 0.35 - index * 0.04 - plate * 0.025) / 0.28);
         const stripe = plate % 2 ? palette.primary : palette.detail;
         const color = entry === bestMonth ? stripe : palette.tertiary;
@@ -164,7 +177,7 @@ export const monthCard = {
     });
   },
   describe: ({ summary, text }) =>
-    `${text.months[summary.bestMonth.month]}. ${text.cards.month.line(summary.bestMonth.count)}`,
+    `${text.months[summary.bestMonth.month]}. ${busiestMonthLine({ summary, text })}`,
 };
 
 /** @type {import('./layout.js').Card} */

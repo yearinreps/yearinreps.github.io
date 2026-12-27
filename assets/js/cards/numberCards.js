@@ -58,11 +58,30 @@ export function drawBigNumber(painter, value, unit, { valueHeight, unitHeight, u
   return valueBottom + painter.headline(unit, unitBox) + 42;
 }
 
+/**
+ * Describes how many workouts the recap covers.
+ * @param {import('./layout.js').CardContext} context Card context.
+ * @returns {string} Sentence.
+ */
+function openingTotal({ summary, text, format }) {
+  const { period, sessionCount: count } = summary;
+  const copy = text.cards.opening;
+  return period.isAllTime
+    ? copy.since(
+        count,
+        format.number(count),
+        text.months[period.from.getMonth()],
+        period.from.getFullYear(),
+      )
+    : copy.total(count, format.number(count));
+}
+
 /** @type {import('./layout.js').Card} */
 export const openingCard = {
   id: 'opening',
   palette: 'night',
-  draw({ painter, summary, text, visitorName }) {
+  draw(context) {
+    const { painter, summary, text, visitorName } = context;
     const { palette } = painter;
     const { period } = summary;
     const copy = text.cards.opening;
@@ -82,7 +101,7 @@ export const openingCard = {
     const size = title.length > LONG_TITLE ? 58 : 80;
     const titleStyle = { size, weight: 800, lineHeight: 1.05, maxWidth: 520, delay: 0.7 };
     y = painter.paragraph(title, { x: LEFT, y: 1330, ...titleStyle }) + 24;
-    painter.paragraph(copy.total(summary.sessionCount), {
+    painter.paragraph(openingTotal(context), {
       x: LEFT,
       y,
       size: 46,
@@ -97,8 +116,7 @@ export const openingCard = {
       reveal: painter.springIn(0.9, 0.9),
     });
   },
-  describe: ({ summary, text }) =>
-    `${text.periodName(summary.period)}. ${text.cards.opening.total(summary.sessionCount)}`,
+  describe: (recap) => `${recap.text.periodName(recap.summary.period)}. ${openingTotal(recap)}`,
 };
 
 /** @type {import('./layout.js').Card} */

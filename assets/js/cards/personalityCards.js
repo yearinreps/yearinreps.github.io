@@ -70,6 +70,7 @@ const PALETTE_BY_ANIMAL = {
   cat: 'violet',
   axolotl: 'pool',
 };
+const MAX_BARCODE_DAYS = 770;
 const PASS_LABEL_COLOR = '#6B5878';
 const DRAWING_HEIGHT = 820;
 const MIN_STAIR_SECONDS = 7200;
@@ -279,14 +280,14 @@ function passRows({ summary, text, format }) {
 }
 
 /**
- * Draws a barcode in which every bar is a week, or a day for short periods.
+ * Draws a barcode in which every bar is a day, a week or several weeks, depending on the period.
  * @param {import('../render/painter.js').Painter} painter Painter.
  * @param {object} summary Training summary.
  */
 function drawBarcode(painter, { period, sessions }) {
   const firstDay = dayNumber(period.from);
   const dayCount = dayNumber(period.to) - firstDay;
-  const daysPerBar = dayCount > 100 ? 7 : 1;
+  const daysPerBar = dayCount > 100 ? 7 * Math.ceil(dayCount / MAX_BARCODE_DAYS) : 1;
   const counts = Array(Math.ceil(dayCount / daysPerBar)).fill(0);
   for (const { start } of sessions) {
     counts[Math.floor((dayNumber(start) - firstDay) / daysPerBar)]++;

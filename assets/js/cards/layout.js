@@ -28,6 +28,8 @@ export const CONTENT_BOTTOM = 1690;
 
 const MOVING_CATEGORIES = ['run', 'ride', 'walk', 'hike', 'row', 'swim', 'winter'];
 const MONTH_LABEL_WIDTH = 58;
+const YEAR_LABEL_WIDTH = 120;
+const MAX_DAYS_IN_MONTH_ROWS = 400;
 
 /**
  * Adds up the distance of activities in which distance is the point.
@@ -106,6 +108,41 @@ function drawMonthRows(painter, days, options) {
 }
 
 /**
+ * Draws one row per year with a dot per month. Busier months get larger dots.
+ * @param {import('../render/painter.js').Painter} painter Painter.
+ * @param {Date[]} days Days to draw.
+ * @param {object} options Placement and colours.
+ */
+function drawYearRows(painter, days, options) {
+  const { x, y, width, isTrained, onColor, offColor, delay, monthNames, rowHeight } = options;
+  const firstYear = days[0].getFullYear();
+  const yearCount = days.at(-1).getFullYear() - firstYear + 1;
+  const counts = Array.from({ length: yearCount }, () => Array(12).fill(0));
+  for (const day of days.filter(isTrained)) {
+    counts[day.getFullYear() - firstYear][day.getMonth()]++;
+  }
+  const busiest = Math.max(...counts.flat());
+  const labelWidth = monthNames ? YEAR_LABEL_WIDTH : 0;
+  const cell = (width - labelWidth) / 12;
+  const height = Math.min(cell, (rowHeight ? rowHeight * 12 : 520) / yearCount);
+  counts.forEach((months, rowIndex) => {
+    const centerY = y + height * (rowIndex + 0.5);
+    if (monthNames) {
+      const size = Math.min(38, height * 0.8);
+      const label = String(firstYear + rowIndex);
+      painter.paragraph(label, { x, y: centerY - size / 2, size, weight: 700 });
+    }
+    months.forEach((count, month) => {
+      const start = delay + (rowIndex / yearCount + month / 12) * 0.6;
+      const size = count ? 0.2 + 0.26 * Math.sqrt(count / busiest) : 0.09;
+      const radius = height * size * painter.springIn(start, 0.5);
+      const centerX = x + labelWidth + cell * (month + 0.5);
+      painter.circle(centerX, centerY, radius, count ? onColor : offColor);
+    });
+  });
+}
+
+/**
  * Draws a week-based grid with a weight plate per training day.
  * @param {import('../render/painter.js').Painter} painter Painter.
  * @param {Date[]} days Days to draw.
@@ -156,8 +193,13 @@ export function drawCalendar(painter, summary, options) {
     ...options,
     isTrained: (day) => summary.trainingDays.has(dayNumber(day)),
   };
-  const draw = days.length > 100 ? drawMonthRows : drawWeekGrid;
-  draw(painter, days, settings);
+  if (days.length > MAX_DAYS_IN_MONTH_ROWS) {
+    drawYearRows(painter, days, settings);
+  } else if (days.length > 100) {
+    drawMonthRows(painter, days, settings);
+  } else {
+    drawWeekGrid(painter, days, settings);
+  }
 }
 
 /**

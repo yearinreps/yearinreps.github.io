@@ -179,6 +179,9 @@ function drawMuscleBar({ painter, summary, text, format }) {
   });
 }
 
+const CORNER_LABEL_TOP = 1376;
+const CORNER_DRAWING_HEIGHT = 860;
+
 /** @type {import('./layout.js').Card} */
 export const cornerCard = {
   id: 'corner',
@@ -197,12 +200,23 @@ export const cornerCard = {
       capHeight: 140,
       delay: 0.05,
     });
-    painter.paragraph(line, { x: LEFT, y: titleBottom + 40, size: 48, weight: 500, delay: 0.5 });
+    const lineStyle = { x: LEFT, y: titleBottom + 40, size: 48, weight: 500, delay: 0.5 };
+    const lineBottom = painter.paragraph(line, lineStyle);
     const equipment = EQUIPMENT_BY_STATION[station];
     const reveal = painter.springIn(0.3, 0.9);
-    const scale = (SMALL_EQUIPMENT.includes(equipment) ? 1.9 : 0.86) * reveal;
-    painter.group({ x: 540, y: 1010, scale }, () => EQUIPMENT[equipment](painter, painter.palette));
-    painter.paragraph(copy.whereSetsWent, { x: LEFT, y: 1376, size: 44, weight: 700, delay: 0.8 });
+    const space = CORNER_LABEL_TOP - lineBottom;
+    const fit = Math.min(1, space / CORNER_DRAWING_HEIGHT);
+    const scale = (SMALL_EQUIPMENT.includes(equipment) ? 1.9 : 0.86) * fit * reveal;
+    painter.group({ x: 540, y: lineBottom + space / 2, scale }, () =>
+      EQUIPMENT[equipment](painter, painter.palette),
+    );
+    painter.paragraph(copy.whereSetsWent, {
+      x: LEFT,
+      y: CORNER_LABEL_TOP,
+      size: 44,
+      weight: 700,
+      delay: 0.8,
+    });
     drawMuscleBar(context);
   },
   describe: ({ summary, text, format }) => {
