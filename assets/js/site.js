@@ -44,9 +44,6 @@ function fillDetails() {
  * Shows the parts of the page that depend on the settings.
  */
 function showOptionalParts() {
-  for (const element of document.querySelectorAll('[data-host]')) {
-    element.hidden = element.dataset.host !== config.host;
-  }
   for (const element of document.querySelectorAll('[data-link]')) {
     const url = links[element.dataset.link];
     if (isSecureLink(url)) {

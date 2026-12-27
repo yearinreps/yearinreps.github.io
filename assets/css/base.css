@@ -273,7 +273,7 @@ details[open] > summary::after {
 }
 .prose h1 {
   margin-bottom: 0.4em;
-  font-size: clamp(2.75rem, 10vw, 6rem);
+  font-size: clamp(2rem, 10vw, 6rem);
   font-stretch: 110%;
   overflow-wrap: break-word;
 }
