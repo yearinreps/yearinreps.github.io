@@ -14,7 +14,7 @@ screenshots from any workout app, or without an app at all.
 - Reads screenshots of a workout history with on-device text recognition, followed by a check step.
 - Offers a calendar for people who don't track, including the same days for every week.
 - Merges several sources and counts workouts that appear twice once.
-- Turns the result into up to 19 animated stories, a transparent photo overlay, pictures and video.
+- Turns the result into up to 20 animated stories, a transparent photo overlay, pictures and video.
 
 ## Privacy by design
 
@@ -64,14 +64,6 @@ npm run check
 
 Chrome, Edge and Firefox from 2023 on, and Safari 16.4 or newer on Mac, iPhone and iPad. Older browsers get a
 message instead of an empty page.
-
-## Publish your own copy
-
-1. Change `assets/js/config.js`.
-2. Replace `yearinreps.com` in the HTML files, `robots.txt`, `sitemap.xml` and `CNAME`.
-3. Push to a repository and turn on GitHub Pages for the `main` branch.
-
-`_headers` adds security headers on Cloudflare Pages. GitHub Pages ignores that file.
 
 ## Add a language
 
