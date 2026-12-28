@@ -1,5 +1,8 @@
 /**
  * @file Entry point for reading files. Detects the format and hands over to the right reader.
+ *
+ * @typedef {import('./screenRecording.js').Moment &
+ *   {drafts: import('./screenshotText.js').WorkoutDraft[]}} Frame
  */
 import { readAppleHealth } from './appleHealth.js';
 import { decompress, listEntries, openEntry, readEntryText } from './archive.js';
@@ -9,16 +12,28 @@ import { readGpsFile } from './gps.js';
 import { readJson } from './json.js';
 import { readNotes } from './notes.js';
 import { readSpreadsheetRows } from './spreadsheet.js';
-import { readScreenshotText, uniqueDrafts } from './screenshotText.js';
+import { Recording } from './screenRecording.js';
+import {
+  findDatesLast,
+  findGaps,
+  mergeFrames,
+  rateDrafts,
+  readScreenshotText,
+  uniqueDrafts,
+} from './screenshotText.js';
 import { readTable } from './table.js';
 import { parseDelimited } from './text.js';
-import { recognizeText } from './textRecognition.js';
+import { TextReader } from './textRecognition.js';
+import { findVisitCount } from './visitCount.js';
 
 const MAX_FILE_BYTES = 200e6;
 const MAX_ARCHIVE_FILES = 4000;
 const PICTURE = /\.(jpe?g|png|webp|gif|bmp|hei[cf]|avif)$/i;
-const UNSUPPORTED = /\.(pdf|docx?|mov|mp4|xls|numbers|pages|db)$/i;
+const UNSUPPORTED = /\.(pdf|docx?|xls|numbers|pages|db)$/i;
 const READABLE_IN_ARCHIVE = /\.(csv|tsv|txt|gpx|tcx|json|fit)(\.gz)?$/i;
+const FILMING_SHARE = 0.2;
+const READING_SHARE = 0.7;
+const MAX_GAP_ROUNDS = 6;
 const WORKOUT_JSON = /exercis|activit|workout|session/i;
 
 /**
@@ -31,21 +46,107 @@ export function isPicture(file) {
 }
 
 /**
+ * Returns the moment a picture or video was made.
+ * @param {File} file File.
+ * @returns {Date} Moment, now when it is unknown.
+ */
+function momentOf(file) {
+  return file.lastModified ? new Date(file.lastModified) : new Date();
+}
+
+/**
  * Finds the workouts in screenshots. The result still needs a check by the visitor.
  * @param {File[]} files Screenshots.
  * @param {(fraction: number) => void} [onProgress] Progress callback.
  * @returns {Promise<import('./screenshotText.js').WorkoutDraft[]>} Drafts, oldest first.
  */
 export async function readScreenshots(files, onProgress = () => {}) {
-  const texts = await recognizeText(files, onProgress);
-  const drafts = texts.flatMap((text, index) => {
-    const takenAt = files[index].lastModified ? new Date(files[index].lastModified) : new Date();
-    return readScreenshotText(text, takenAt);
-  });
+  const judge = (text) => rateDrafts(readScreenshotText(text, new Date()));
+  const reader = new TextReader(judge);
+  const texts = await reader.read(files, onProgress).finally(() => reader.close());
+  const drafts = texts.flatMap((text, index) => readScreenshotText(text, momentOf(files[index])));
   if (!drafts.length) {
-    throw new ImportError('screenshot');
+    const visits = texts.map((text, index) => findVisitCount(text, momentOf(files[index])));
+    throw new ImportError('screenshot', { visits: visits.find(Boolean) ?? null });
   }
   return uniqueDrafts(drafts);
+}
+
+/**
+ * Reads moments in a recording.
+ * @param {import('./screenRecording.js').Moment[]} moments Moments.
+ * @param {TextReader} reader Text reader.
+ * @param {(texts: string[]) => import('./screenshotText.js').WorkoutDraft[][]} parse Finds the
+ *   workouts in every text.
+ * @param {(fraction: number) => void} [onProgress] Progress callback.
+ * @returns {Promise<Frame[]>} Moments in which workouts were found.
+ */
+async function readMoments(moments, reader, parse, onProgress) {
+  const texts = await reader.read(
+    moments.map(({ picture }) => picture),
+    onProgress,
+  );
+  const found = parse(texts);
+  return moments
+    .map((moment, index) => ({ ...moment, drafts: found[index] }))
+    .filter(({ drafts }) => drafts.length);
+}
+
+/**
+ * Reads the moments in between frames that have no workout in common, because the list may have
+ * scrolled past something there.
+ * @param {Frame[]} frames Frames in order.
+ * @param {Recording} recording Recording.
+ * @param {(moments: import('./screenRecording.js').Moment[]) => Promise<Frame[]>} read Reads
+ *   moments.
+ * @returns {Promise<Frame[]>} All frames.
+ */
+async function fillGaps(frames, recording, read) {
+  let complete = frames;
+  let gaps = findGaps(complete);
+  for (let round = 0; gaps.length && round < MAX_GAP_ROUNDS; round++) {
+    const moments = [];
+    for (const time of gaps) {
+      moments.push(await recording.takeMoment(time));
+    }
+    const times = new Set(gaps);
+    complete = [...complete, ...(await read(moments))].sort((a, b) => a.time - b.time);
+    gaps = findGaps(complete).filter((time) => !times.has(time));
+  }
+  return complete;
+}
+
+/**
+ * Finds the workouts in a screen recording of a scrolling list. The result needs a check as well.
+ * @param {File} file Screen recording.
+ * @param {(fraction: number) => void} [onProgress] Progress callback.
+ * @returns {Promise<{pictures: Blob[], drafts: import('./screenshotText.js').WorkoutDraft[]}>} The
+ *   moments that were read and the drafts, oldest first.
+ */
+export async function readRecording(file, onProgress = () => {}) {
+  const takenAt = momentOf(file);
+  const recording = await Recording.open(file);
+  const reader = new TextReader((text) => rateDrafts(readScreenshotText(text, takenAt)), true);
+  let datesLast = null;
+  const parse = (texts) => {
+    datesLast ??= findDatesLast(texts, takenAt);
+    return texts.map((text) => readScreenshotText(text, takenAt, datesLast));
+  };
+  try {
+    const moments = await recording.findMoments((part) => onProgress(part * FILMING_SHARE));
+    const frames = await readMoments(moments, reader, parse, (part) =>
+      onProgress(FILMING_SHARE + part * READING_SHARE),
+    );
+    const complete = await fillGaps(frames, recording, (more) => readMoments(more, reader, parse));
+    const drafts = mergeFrames(complete.map((frame) => frame.drafts));
+    if (!drafts.length) {
+      throw new ImportError('recordingnothing');
+    }
+    return { pictures: complete.map(({ picture }) => picture), drafts };
+  } finally {
+    recording.close();
+    await reader.close();
+  }
 }
 
 /**

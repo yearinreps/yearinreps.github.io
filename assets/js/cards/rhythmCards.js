@@ -21,7 +21,7 @@ const MAX_MONTH_PLATES = 60;
 export const weekdayCard = {
   id: 'weekday',
   palette: 'butter',
-  isAvailable: ({ sessionCount }) => sessionCount >= 5,
+  isAvailable: ({ sessionCount, isUndated }) => sessionCount >= 5 && !isUndated,
   draw({ painter, summary, text, format }) {
     const { palette } = painter;
     const { weekdays, favoriteWeekday, hasWeekdayTie } = summary;
@@ -140,7 +140,8 @@ function busiestMonthLine({ summary, text }) {
 export const monthCard = {
   id: 'month',
   palette: 'plate',
-  isAvailable: ({ months, bestMonth }) => months.length >= 3 && bestMonth.count >= 3,
+  isAvailable: ({ months, bestMonth, isUndated }) =>
+    months.length >= 3 && bestMonth.count >= 3 && !isUndated,
   draw({ painter, summary, text }) {
     const { palette } = painter;
     const { months, bestMonth } = summary;

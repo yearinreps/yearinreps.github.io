@@ -207,6 +207,13 @@ textarea {
 .details-body {
   padding: 0 0 22px;
 }
+.details-body ol {
+  margin: 0;
+  padding-left: 1.4em;
+}
+.details-body .field-row + .hint {
+  margin-bottom: 16px;
+}
 .file--review > .file-main {
   padding-right: 8px;
 }

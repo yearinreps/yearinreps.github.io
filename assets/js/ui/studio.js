@@ -95,6 +95,7 @@ export class Studio {
 
   /** Shows the studio with fresh pictures. */
   open() {
+    byId('overlay-calendar').closest('label').hidden = this.store.summary.isUndated;
     byId('home').hidden = true;
     byId('studio').hidden = false;
     this.drawThumbnails();

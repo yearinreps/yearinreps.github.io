@@ -91,7 +91,10 @@ export function findRecords(sessions) {
       weightKg: heaviestSet.weightKg,
       exercise: displayName(heaviestSet.exercise),
     },
-    longestSeconds: Math.max(0, ...sessions.map(({ durationSeconds }) => durationSeconds ?? 0)),
+    longestSeconds: Math.max(
+      0,
+      ...sessions.map(({ durationSeconds, isUndated }) => (isUndated ? 0 : (durationSeconds ?? 0))),
+    ),
     biggestVolumeKg: Math.max(0, ...sessions.map(volumeOf)),
     farthest,
     fastestPaceSecondsPerKm: paces.length ? Math.min(...paces) : null,

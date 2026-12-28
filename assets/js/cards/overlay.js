@@ -39,7 +39,7 @@ export function overlayStats({ summary, text, format }) {
     ['distance', distance >= 5, () => format.distance(distance)],
     ['climb', summary.elevationM > 100, () => format.elevation(summary.elevationM)],
     ['exercises', summary.exerciseCount > 3, () => format.number(summary.exerciseCount)],
-    ['weekday', true, () => text.weekdays[summary.favoriteWeekday]],
+    ['weekday', !summary.isUndated, () => text.weekdays[summary.favoriteWeekday]],
     ['streak', streak, () => text.cards.pass.streak[streak.unit](streak.count)],
     ['reps', summary.reps > 100, () => format.number(summary.reps)],
     ['personalBests', summary.personalBests > 1, () => format.number(summary.personalBests)],
@@ -81,6 +81,7 @@ export function defaultOverlayStats(context) {
 export function drawOverlay(context, settings) {
   const { painter, summary, text } = context;
   const { textColor, accentColor } = settings;
+  const showsCalendar = settings.showsCalendar && !summary.isUndated;
   const copy = text.cards.overlay;
   const rows = overlayStats(context)
     .filter(({ id }) => settings.stats.includes(id))
@@ -88,7 +89,7 @@ export function drawOverlay(context, settings) {
   const height =
     (settings.showsTitle ? TITLE_HEIGHT : 0) +
     rows.length * ROW_HEIGHT +
-    (settings.showsCalendar ? CALENDAR_HEIGHT : 0);
+    (showsCalendar ? CALENDAR_HEIGHT : 0);
   let y = (CARD_HEIGHT - height) / 2;
   if (settings.showsTitle) {
     const title = summary.vibe === 'lifter' ? copy.gymTitle : copy.title;
@@ -109,7 +110,7 @@ export function drawOverlay(context, settings) {
     painter.paragraph(value, { ...centered, y: y + 44, size: VALUE_SIZE * fit, weight: 800 });
     y += ROW_HEIGHT;
   }
-  if (settings.showsCalendar) {
+  if (showsCalendar) {
     drawCalendar(painter, summary, {
       x: 275,
       y: y + 24,

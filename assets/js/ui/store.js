@@ -7,7 +7,8 @@
  * @property {'reading'|'review'|'ready'|'failed'} status Reading status.
  * @property {File} [file] Original file, kept to read it again with other units.
  * @property {string} [pastedText] Text pasted by the visitor.
- * @property {File[]} [pictures] Screenshots that were added together.
+ * @property {Blob[]} [pictures] Screenshots that were added together, or frames of a recording.
+ * @property {File} [recording] Screen recording.
  * @property {import('../import/screenshotText.js').WorkoutDraft[]} [drafts] Workouts to check.
  * @property {object} options Reader options.
  * @property {import('../import/session.js').Session[]} sessions Sessions found.
@@ -21,8 +22,15 @@ import { createDemoSessions } from '../demo.js';
 import { createFormatter } from '../format.js';
 import { categorizeActivity } from '../import/activities.js';
 import { ImportError } from '../import/errors.js';
-import { isPicture, readFile, readPastedText, readScreenshots } from '../import/index.js';
+import {
+  isPicture,
+  readFile,
+  readPastedText,
+  readRecording,
+  readScreenshots,
+} from '../import/index.js';
 import { mergeSessions } from '../import/merge.js';
+import { isRecording } from '../import/screenRecording.js';
 import { createSession } from '../import/session.js';
 import { listPeriods } from '../stats/periods.js';
 import { summarize } from '../stats/summary.js';
@@ -103,7 +111,7 @@ export class RecapStore extends EventTarget {
    */
   get hasManualWork() {
     return this.files.some(({ status, result }) => {
-      const isTyped = ['calendar', 'screenshot'].includes(result?.source);
+      const isTyped = ['calendar', 'count', 'screenshot'].includes(result?.source);
       return status === 'review' || isTyped;
     });
   }
@@ -132,7 +140,9 @@ export class RecapStore extends EventTarget {
    */
   async addFiles(files, onProgress) {
     const pictures = files.filter(isPicture);
-    for (const file of files.filter((candidate) => !isPicture(candidate))) {
+    const recordings = files.filter(isRecording);
+    const others = files.filter((file) => !pictures.includes(file) && !recordings.includes(file));
+    for (const file of others) {
       const entry = this.addEntry({ name: file.name, file });
       await this.read(entry, {}, (fraction) => onProgress(entry, fraction));
     }
@@ -142,17 +152,26 @@ export class RecapStore extends EventTarget {
       const entry = this.addEntry({ name, pictures });
       await this.readPictures(entry, (fraction) => onProgress(entry, fraction));
     }
+    for (const recording of recordings) {
+      const entry = this.addEntry({ name: this.text.interface.recordingName, recording });
+      await this.readPictures(entry, (fraction) => onProgress(entry, fraction));
+    }
   }
 
   /**
-   * Reads screenshots and leaves the result for the visitor to check.
-   * @param {AddedFile} entry Entry with pictures.
+   * Reads screenshots or a recording and leaves the result for the visitor to check.
+   * @param {AddedFile} entry Entry with pictures or a recording.
    * @param {(fraction: number) => void} onProgress Progress callback.
    */
   async readPictures(entry, onProgress) {
     this.notify();
     try {
-      entry.drafts = await readScreenshots(entry.pictures, onProgress);
+      Object.assign(
+        entry,
+        entry.recording
+          ? await readRecording(entry.recording, onProgress)
+          : { drafts: await readScreenshots(entry.pictures, onProgress) },
+      );
       entry.status = 'review';
     } catch (error) {
       entry.error = error instanceof ImportError ? error : new ImportError('reader');
@@ -211,6 +230,19 @@ export class RecapStore extends EventTarget {
   setCalendarSessions(sessions) {
     this.files = this.files.filter(({ result }) => result?.source !== 'calendar');
     this.addReadyEntry(this.text.sources.calendar, 'calendar', sessions);
+  }
+
+  /**
+   * Replaces the visits of a year that were entered as a number.
+   * @param {number} year Year of the visits.
+   * @param {import('../import/session.js').Session[]} sessions Visits without a date.
+   */
+  setVisitCount(year, sessions) {
+    this.files = this.files.filter(
+      ({ result, sessions: known }) =>
+        result?.source !== 'count' || known[0].start.getFullYear() !== year,
+    );
+    this.addReadyEntry(this.text.interface.visitsIn(year), 'count', sessions);
   }
 
   /** Loads the example. */

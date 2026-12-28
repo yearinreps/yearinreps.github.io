@@ -9,6 +9,7 @@ import { createDemoSessions } from '../assets/js/demo.js';
 import { createFormatter } from '../assets/js/format.js';
 import text from '../assets/js/i18n/en.js';
 import { createSession, createSet } from '../assets/js/import/session.js';
+import { createUndatedSessions } from '../assets/js/import/visitCount.js';
 import { ANIMAL_IDS } from '../assets/js/render/animals.js';
 import { listPeriods } from '../assets/js/stats/periods.js';
 import { summarize } from '../assets/js/stats/summary.js';
@@ -147,5 +148,17 @@ describe('stories', () => {
       }),
     ]);
     availableCards(single).forEach((id) => checkCard(id, single));
+  });
+
+  it('says nothing about days or months when only the number of visits is known', () => {
+    const total = { count: 126, year: 2026, activity: 'Gym', minutes: 60 };
+    const counted = summarizeDefault(createUndatedSessions(total, NOW));
+    const ids = availableCards(counted);
+    ids.forEach((id) => checkCard(id, counted));
+    assert.equal(counted.sessionCount, 126);
+    assert.ok(ids.length >= 5);
+    for (const id of ['weekday', 'month', 'clock', 'streak']) {
+      assert.ok(!ids.includes(id), id);
+    }
   });
 });

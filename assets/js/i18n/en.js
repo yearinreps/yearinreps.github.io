@@ -83,6 +83,7 @@ export default {
     garmin: 'Garmin',
     fitnotes: 'FitNotes',
     samsung: 'Samsung Health',
+    technogym: 'Technogym',
     apple: 'Apple Health',
     gps: 'GPS file',
     fit: 'Watch file',
@@ -91,6 +92,7 @@ export default {
     template: 'Year in Reps template',
     calendar: 'Your calendar',
     screenshot: 'Screenshot',
+    count: 'Number of visits',
     generic: 'Workout file',
     zip: 'Zip archive',
     demo: 'Example',
@@ -522,8 +524,10 @@ export default {
         },
         tortoise: {
           title: 'Tortoise',
-          line: ({ weekPercent }) =>
-            `You trained in ${weekPercent}% of the weeks. Slow and steady has excellent results.`,
+          line: ({ weekPercent, perWeek }) =>
+            weekPercent
+              ? `You trained in ${weekPercent}% of the weeks. Slow and steady has excellent results.`
+              : `About ${perWeek} visits a week. Slow and steady has excellent results.`,
         },
         cat: {
           title: 'Cat',
@@ -546,6 +550,7 @@ export default {
         distance: 'Distance',
         streak: 'Best streak',
         weekday: 'Favourite day',
+        perWeek: 'Per week',
         exercises: 'Exercises',
         month: 'Busiest month',
       },
@@ -613,14 +618,18 @@ export default {
     zip: 'This zip file won\u2019t open. Try downloading the export again.',
     zipnothing:
       'We found no workout file inside this zip. Unzip it and add the workout file by itself.',
-    type: 'This kind of file can\u2019t be read. Look for a CSV, Excel, zip, GPX, TCX, FIT or JSON export, use a screenshot, or tap your days on the calendar.',
+    type: 'This kind of file can\u2019t be read. Look for a CSV, Excel, zip, GPX, TCX, FIT or JSON export, use a screenshot or a screen recording, or tap your days on the calendar.',
     big: 'This file is too large to open here.',
     oldbrowser:
       'Your browser is too old to open zipped exports. Update it, or unzip the file first.',
     notes:
       'We couldn\u2019t find dates in this text. Put one workout per line and start each line with a date.',
     screenshot:
-      'We found no dated workouts in this picture. Your history list works best, with dates and workout names on the screen. Pages with only totals don\u2019t say when you trained.',
+      'We found no dated workouts in this picture. Use the list with your past workouts or visits. Does your app only show a number? Type it in instead.',
+    recording:
+      'This video won\u2019t play here. Make a new screen recording on your phone and add it straight from your photos.',
+    recordingnothing:
+      'We found no dates in this recording. Scroll through the list with your past workouts or visits, so that every date comes by.',
     picture:
       'This picture won\u2019t open here. Make a screenshot on your phone or save it as JPG or PNG.',
     reader:
@@ -630,6 +639,11 @@ export default {
   },
   interface: {
     reading: 'Reading',
+    readingRecording: 'Reading your recording, keep this page open.',
+    recordingName: 'Screen recording',
+    visitsIn: (year) => `Visits in ${year}`,
+    typeNumber: 'Type how often you went',
+    useNumber: (count, year) => `Use ${count} visits in ${year}`,
     workouts: (count) => `${count} ${plural(count, 'workout', 'workouts')}`,
     range: (from, to) => `${from} to ${to}`,
     remove: (name) => `Remove ${name}`,
@@ -652,7 +666,9 @@ export default {
     screenshots: (count) => `${count} screenshots`,
     reviewTitle: (workouts) => `We found ${workouts}. Is this right?`,
     reviewHint: 'Reading pictures can go wrong, so fix or remove what is off.',
+    reviewList: 'Look through the list',
     reviewShow: 'Look at the picture',
+    reviewShowRecording: 'Look at the recording',
     reviewPicture: (number) => `Screenshot ${number}`,
     reviewDate: 'Date',
     reviewActivity: 'Activity',

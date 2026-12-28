@@ -115,21 +115,71 @@
             <div>
               <label class="drop-zone" id="drop-zone"
                 ><input type="file" id="file-input" multiple /><span class="drop-title"
-                  >Files or screenshots</span
+                  >Files, screenshots or video</span
                 ><span
                   >Tap to choose, or drop them here. CSV, Excel, zip, Apple Health, GPX, TCX, FIT,
-                  JSON, JPG and PNG all work.</span
+                  JSON, pictures and screen recordings all work.</span
                 ></label
               >
               <p class="privacy-note">
-                Files and pictures are read on this device and go nowhere else.
+                Files, pictures and videos are read on this device and go nowhere else.
               </p>
               <ul id="file-list" aria-live="polite"></ul>
               <p id="merged-note" class="file-note" aria-live="polite"></p>
             </div>
             <div>
+              <details>
+                <summary>No export in your app? Record your screen</summary>
+                <div class="details-body">
+                  <ol>
+                    <li>Open the list of your past visits or workouts in your app.</li>
+                    <li>Swipe down from the top of your screen and start a screen recording.</li>
+                    <li>Scroll down calmly until you reach January, then stop recording.</li>
+                    <li>Add the video here. We read every visit from it, on your own device.</li>
+                  </ol>
+                  <p class="hint">
+                    No record button on your iPhone? Add Screen Recording to Control Centre first. A
+                    long list can take a few minutes to read.
+                  </p>
+                </div>
+              </details>
+              <details id="count">
+                <summary>Only know how often you went? Type the number</summary>
+                <div class="details-body">
+                  <p>Does your gym app only show a number? That is enough for a shorter recap.</p>
+                  <div class="field-row">
+                    <label for="count-visits"
+                      >Visits<input
+                        id="count-visits"
+                        type="number"
+                        inputmode="numeric"
+                        min="1"
+                        max="999"
+                        placeholder="126" /></label
+                    ><label for="count-year">Year<select id="count-year"></select></label
+                    ><label for="count-activity"
+                      >What did you do?<select id="count-activity"></select></label
+                    ><label for="count-minutes"
+                      >Minutes per visit<input
+                        id="count-minutes"
+                        type="number"
+                        inputmode="numeric"
+                        min="1"
+                        max="600"
+                        placeholder="Optional"
+                    /></label>
+                  </div>
+                  <p class="hint">
+                    Stories about days and months stay out, because a number doesn&#8217;t say when
+                    you went.
+                  </p>
+                  <button type="button" class="button button--small" id="count-use">
+                    Use this number
+                  </button>
+                </div>
+              </details>
               <details id="calendar">
-                <summary>No app or export? Tap the days you trained</summary>
+                <summary>Remember your days? Tap them on a calendar</summary>
                 <div class="details-body">
                   <div class="field-row">
                     <label for="calendar-activity"
@@ -320,7 +370,8 @@
               everything.
             </p>
             <p>
-              App not listed? Any file with dates in it will probably work, and so will screenshots.
+              App not listed? Any file with dates in it will probably work, and so will screenshots
+              or a screen recording.
             </p>
           </div>
           <p><a class="button" href="how-to-export.html">Get your file, step by step</a></p>
@@ -342,8 +393,9 @@
           <details>
             <summary>Can I use screenshots?</summary>
             <p>
-              Yes, of the history list in your app, with names and dates on the screen. You can fix
-              what we read before it counts. Totals without dates won&#8217;t work.
+              Yes, of the history list in your app, with the dates on the screen. For a long list, a
+              screen recording while you scroll is quicker. You can fix what we read before it
+              counts.
             </p>
           </details>
           <details>

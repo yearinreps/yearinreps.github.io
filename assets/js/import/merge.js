@@ -114,6 +114,9 @@ export function mergeSessions(lists) {
     let index = merged.length - 1;
     const isRecent = () => index >= 0 && session.start - merged[index].start < DAY_MS;
     const isSame = () => {
+      if (merged[index].isUndated || session.isUndated) {
+        return false;
+      }
       const match = merged[index].hasTime && session.hasTime ? matchByTime : matchByDay;
       return match(merged[index], session);
     };

@@ -19,9 +19,12 @@ function openCalendar() {
 export class FilesView {
   /**
    * @param {import('./store.js').RecapStore} store Store.
+   * @param {(found: {count: number, year: number}|null) => void} openCount Opens the form for a
+   *   number of visits.
    */
-  constructor(store) {
+  constructor(store, openCount) {
     this.store = store;
+    this.openCount = openCount;
     this.text = store.text.interface;
     this.reviews = new ScreenshotReview(store);
     store.addEventListener('change', () => this.render());
@@ -62,7 +65,8 @@ export class FilesView {
   showProgress(entry, fraction) {
     const status = document.querySelector(`[data-entry="${entry.id}"] .file-status`);
     if (status) {
-      status.textContent = `${this.text.reading} ${Math.round(fraction * 100)}%`;
+      const label = entry.recording ? this.text.readingRecording : this.text.reading;
+      status.textContent = `${label} ${Math.round(fraction * 100)}%`;
     }
   }
 
@@ -90,7 +94,8 @@ export class FilesView {
     }
     const isReady = status === 'ready';
     const isUnread = status === 'failed' && error.details.rows;
-    const isPicture = Boolean(entry.pictures);
+    const isPicture = Boolean(entry.pictures ?? entry.recording);
+    const visits = status === 'failed' ? (error.details.visits ?? null) : null;
     return createElement('li', { className: `file file--${status}`, 'data-entry': entry.id }, [
       createElement('div', { className: 'file-main' }, [
         createElement('strong', { textContent: name }),
@@ -110,7 +115,13 @@ export class FilesView {
         ? this.createAction(this.text.reviewAgain, () => this.store.reviewAgain(entry))
         : null,
       status === 'failed' && isPicture
-        ? this.createAction(this.text.openCalendar, () => openCalendar())
+        ? createElement('p', { className: 'actions' }, [
+            this.createAction(
+              visits ? this.text.useNumber(visits.count, visits.year) : this.text.typeNumber,
+              () => this.openCount(visits),
+            ),
+            this.createAction(this.text.openCalendar, () => openCalendar()),
+          ])
         : null,
     ]);
   }
@@ -135,15 +146,18 @@ export class FilesView {
    * @param {import('./store.js').AddedFile} entry Entry.
    * @returns {string} Description.
    */
-  describe({ status, result, error, sessions }) {
+  describe({ status, result, error, sessions, recording }) {
     const { text } = this.store;
     if (status === 'reading') {
-      return this.text.reading;
+      return recording ? this.text.readingRecording : this.text.reading;
     }
     if (status === 'failed') {
       return text.errors[error.code] ?? text.errors.failed;
     }
     const { date } = createFormatter(text.locale, this.store.units);
+    if (result.source === 'count') {
+      return this.text.workouts(sessions.length);
+    }
     const starts = sessions.map(({ start }) => start).sort((a, b) => a - b);
     const source = text.sources[result.source.split(':')[0]] ?? text.sources.generic;
     const range = this.text.range(date(starts[0]), date(starts.at(-1)));

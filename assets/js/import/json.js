@@ -6,6 +6,7 @@ import { parseDate, parseDuration } from './dates.js';
 import { ImportError } from './errors.js';
 import { KM_PER_MILE } from './numbers.js';
 import { createSession } from './session.js';
+import { isTechnogym, readTechnogym } from './technogym.js';
 
 const MAX_DEPTH = 5;
 const MAX_NESTED_ITEMS = 50;
@@ -158,6 +159,9 @@ export function readJson(text) {
     document = JSON.parse(text);
   } catch {
     throw new ImportError('type');
+  }
+  if (isTechnogym(document)) {
+    return readTechnogym(document);
   }
   const candidates = collectLists(document).map((list) => list.map(toSession).filter(Boolean));
   const best = candidates.reduce((most, next) => (next.length > most.length ? next : most), []);

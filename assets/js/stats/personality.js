@@ -7,6 +7,7 @@ import { maxBy, sumBy } from './collections.js';
 
 const MIN_SETS_FOR_LIFTER_RULES = 60;
 const MIN_SESSIONS_FOR_TIME_RULES = 8;
+const STEADY_VISITS_PER_WEEK = 1.5;
 const HEAVY_REPS = 6.5;
 const UPPER_BODY = ['back', 'chest', 'shoulders', 'arms'];
 const LOWER_BODY = ['legs', 'glutes'];
@@ -72,6 +73,9 @@ function scoreAnimals(summary) {
   const hilliness = isHilly ? summary.elevationM / summary.distanceKm / 22 : 0;
   const heaviness = summary.averageReps <= HEAVY_REPS ? 1.25 : HEAVY_REPS / summary.averageReps;
   const isRegular = sessionCount >= 12 && summary.weekCount >= 8;
+  const regularity = summary.isUndated
+    ? Math.min(1, summary.sessionsPerWeek / STEADY_VISITS_PER_WEEK)
+    : (summary.weekRate / 0.97) ** 3;
   return {
     axolotl: shareOf('swim', 'row') / 0.4,
     goose: shareOf('ride') / 0.45,
@@ -88,7 +92,7 @@ function scoreAnimals(summary) {
     bear: isLifter && summary.averageReps ? heaviness * Math.min(1, lifting / 0.6) : 0,
     rooster: timeShare('early') / 0.5,
     owl: timeShare('night') / 0.35,
-    tortoise: isRegular ? (summary.weekRate / 0.97) ** 3 : 0,
+    tortoise: isRegular ? regularity : 0,
     cat: sessionCount < MIN_SESSIONS_FOR_TIME_RULES ? 1.05 : 0.8,
   };
 }

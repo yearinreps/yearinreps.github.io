@@ -220,7 +220,8 @@ function describeAnimal({ summary, text, format }) {
       upperBodyPercent: format.percent(
         combinedShare(muscleShare, ['back', 'chest', 'shoulders', 'arms']),
       ),
-      weekPercent: format.percent(summary.weekRate),
+      weekPercent: summary.isUndated ? '' : format.percent(summary.weekRate),
+      perWeek: format.number(summary.sessionsPerWeek, 1),
     }),
   };
 }
@@ -269,9 +270,10 @@ function passRows({ summary, text, format }) {
     [summary.volumeKg > 2000, rows.volume, format.weight(Math.round(summary.volumeKg))],
     [distance >= 20, rows.distance, format.distance(distance)],
     [streak, rows.streak, streak && streakText[streak.unit](streak.count)],
-    [true, rows.weekday, text.weekdays[summary.favoriteWeekday]],
+    [summary.isUndated, rows.perWeek, format.number(summary.sessionsPerWeek, 1)],
+    [!summary.isUndated, rows.weekday, text.weekdays[summary.favoriteWeekday]],
     [summary.exerciseCount > 5, rows.exercises, format.number(summary.exerciseCount)],
-    [true, rows.month, text.months[summary.bestMonth.month]],
+    [!summary.isUndated, rows.month, text.months[summary.bestMonth.month]],
   ];
   return facts
     .filter(([isRelevant]) => isRelevant)

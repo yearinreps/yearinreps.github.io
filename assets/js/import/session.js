@@ -24,6 +24,7 @@
  * @property {number} elevationM Climbing in metres.
  * @property {ExerciseSet[]} sets Logged sets, empty for activities without them.
  * @property {string} source Identifier of the app the session came from.
+ * @property {boolean} [isUndated] Whether only the year of the workout is known.
  * @property {number} [fileId] Identifier of the added file.
  */
 import { categorizeActivity, categorizeExercise } from './activities.js';

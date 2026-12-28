@@ -45,7 +45,10 @@ export function movingDistance(summary) {
  * @param {object} summary Training summary.
  * @returns {{count: number, unit: 'days'|'weeks'}|null} Streak, or null when there is none.
  */
-export function bestStreak({ dayStreak, weekStreak }) {
+export function bestStreak({ dayStreak, weekStreak, isUndated }) {
+  if (isUndated) {
+    return null;
+  }
   if (dayStreak >= 5 && dayStreak >= weekStreak) {
     return { count: dayStreak, unit: 'days' };
   }

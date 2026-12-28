@@ -12,6 +12,7 @@
  */
 import { addDays } from './calendar.js';
 
+const ALL_TIME_YEARS = 2;
 const ROLLING_MONTHS = [6, 3, 1];
 const MONTHS_THAT_LOOK_BACK = 2;
 
@@ -31,6 +32,7 @@ function rollingStart(now, months) {
  * Lists the available periods and picks the default.
  *
  * In January and February the default is last year, because that is the recap people want then.
+ * Workouts of which only the year is known can't be counted per month, so then there are only years.
  * @param {import('../import/session.js').Session[]} sessions Sorted sessions.
  * @param {Date} [now] Current time.
  * @returns {{periods: Period[], defaultId: string}} Periods and default choice.
@@ -50,7 +52,9 @@ export function listPeriods(sessions, now = new Date()) {
         to: new Date(year + 1, 0, 1),
       }),
     );
-  const allTime = sessions.slice(0, 1).map(({ start }) =>
+  const hasUndated = sessions.some(({ isUndated }) => isUndated);
+  const hasAllTime = !hasUndated || years.length >= ALL_TIME_YEARS;
+  const allTime = sessions.slice(0, hasAllTime ? 1 : 0).map(({ start }) =>
     createPeriod({
       id: 'all-time',
       isAllTime: true,
@@ -58,7 +62,7 @@ export function listPeriods(sessions, now = new Date()) {
       to: addDays(now, 1),
     }),
   );
-  const rolling = ROLLING_MONTHS.map((months) =>
+  const rolling = (hasUndated ? [] : ROLLING_MONTHS).map((months) =>
     createPeriod({
       id: `months-${months}`,
       months,

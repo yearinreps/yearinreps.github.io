@@ -246,6 +246,7 @@ export function summarize(history, period, now = new Date()) {
   const summary = {
     period,
     sessions,
+    isUndated: sessions.some(({ isUndated }) => isUndated),
     sessionCount: sessions.length,
     trainingDays: new Set(sessions.map(({ start }) => dayNumber(start))),
     seconds,

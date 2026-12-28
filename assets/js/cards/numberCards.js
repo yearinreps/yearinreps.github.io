@@ -18,6 +18,7 @@ import {
 } from './layout.js';
 
 const LONG_TITLE = 26;
+const FEWEST_TALLY_COLUMNS = 7;
 const ROAD_START = 1580;
 const ROAD_END = 1010;
 const EIFFEL_TOWER_M = 330;
@@ -119,6 +120,23 @@ export const openingCard = {
   describe: (recap) => `${recap.text.periodName(recap.summary.period)}. ${openingTotal(recap)}`,
 };
 
+/**
+ * Draws one weight plate per workout, for recaps without dates.
+ * @param {import('../render/painter.js').Painter} painter Painter.
+ * @param {number} count Number of workouts.
+ * @param {number} top Top edge.
+ * @param {string} centerColor Colour of the hole in a plate.
+ */
+function drawTally(painter, count, top, centerColor) {
+  const { columns, cell } = fitGrid(count, CONTENT_BOTTOM - top, 1, FEWEST_TALLY_COLUMNS);
+  for (let index = 0; index < count; index++) {
+    const x = LEFT + cell * ((index % columns) + 0.5);
+    const y = top + cell * (Math.floor(index / columns) + 0.5);
+    const scale = painter.springIn(0.6 + (index / count) * 1.2, 0.5);
+    painter.plate(x, y, cell * 0.43 * scale, painter.palette.primary, centerColor);
+  }
+}
+
 /** @type {import('./layout.js').Card} */
 export const workoutsCard = {
   id: 'workouts',
@@ -134,15 +152,20 @@ export const workoutsCard = {
     });
     const extra = summary.sessionCount - summary.previousCount;
     let line = copy.perWeek(format.number(summary.sessionsPerWeek, 1));
-    if (summary.sessionCount < 8) {
+    if (summary.sessionCount < 8 || summary.sessionsPerWeek < 1) {
       line = copy.few;
-    } else if (summary.previousCount >= 5 && extra >= 5) {
+    } else if (!summary.isUndated && summary.previousCount >= 5 && extra >= 5) {
       line = copy.growth(extra);
     }
     const bottom = painter.paragraph(line, { x: LEFT, y: lineY, size: 50, delay: 0.6 }) + 50;
+    const top = Math.max(bottom, 1010);
+    if (summary.isUndated) {
+      drawTally(painter, summary.sessionCount, top, palette.background);
+      return;
+    }
     drawCalendar(painter, summary, {
       x: LEFT,
-      y: Math.max(bottom, 1010),
+      y: top,
       width: CONTENT_WIDTH,
       onColor: palette.primary,
       offColor: palette.id === 'lime' ? '#95C41C' : palette.soft,

@@ -5,6 +5,7 @@ import { KM_PER_MILE } from '../import/numbers.js';
 import { createElement } from './dom.js';
 
 const MAX_MINUTES = 1440;
+const LONG_LIST = 12;
 
 /**
  * Formats a local date for a date input.
@@ -64,12 +65,13 @@ export class ScreenshotReview {
       onClick: () => {
         const row = this.createRow({ date: new Date(), name: this.text.defaultActivity });
         list.append(row);
+        list.closest('details')?.setAttribute('open', '');
         row.querySelector('input').focus();
       },
     });
     const form = createElement('form', { className: 'review' }, [
       this.createPictures(entry),
-      list,
+      entry.drafts.length > LONG_LIST ? this.createFoldedList(list) : list,
       createElement('p', { className: 'actions' }, [
         createElement('button', {
           type: 'submit',
@@ -91,6 +93,18 @@ export class ScreenshotReview {
   }
 
   /**
+   * Folds a long list, so that the button to accept it stays in view.
+   * @param {HTMLElement} list List.
+   * @returns {HTMLElement} Collapsible list.
+   */
+  createFoldedList(list) {
+    return createElement('details', { className: 'review-details' }, [
+      createElement('summary', { textContent: this.text.reviewList }),
+      list,
+    ]);
+  }
+
+  /**
    * Shows the screenshots, so that the list can be compared with them.
    * @param {import('./store.js').AddedFile} entry Entry in review.
    * @returns {HTMLElement} Collapsible pictures.
@@ -98,7 +112,9 @@ export class ScreenshotReview {
   createPictures(entry) {
     const strip = createElement('div', { className: 'review-pictures' });
     const details = createElement('details', { className: 'review-details' }, [
-      createElement('summary', { textContent: this.text.reviewShow }),
+      createElement('summary', {
+        textContent: entry.recording ? this.text.reviewShowRecording : this.text.reviewShow,
+      }),
       strip,
     ]);
     details.addEventListener('toggle', () => {

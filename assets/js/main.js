@@ -5,6 +5,7 @@ import text from './i18n/en.js';
 import { loadFonts } from './render/painter.js';
 import { BackButton } from './ui/backButton.js';
 import { CalendarView } from './ui/calendarView.js';
+import { CountView } from './ui/countView.js';
 import { byId, scrollToElement } from './ui/dom.js';
 import { readDroppedFiles } from './ui/droppedFiles.js';
 import { download, share } from './ui/exporter.js';
@@ -25,7 +26,8 @@ const TEMPLATE =
   '2026-01-10,Gym,60,\n';
 
 const store = new RecapStore(text);
-const filesView = new FilesView(store);
+const countView = new CountView(store);
+const filesView = new FilesView(store, (found) => countView.open(found));
 const studio = new Studio(store, showMessage);
 const player = new Player(store, {
   onFinish: () => studio.open(),
@@ -127,6 +129,7 @@ function connectAlternatives() {
     download([new File([TEMPLATE], 'year-in-reps-template.csv', { type: 'text/csv' })]),
   );
   byId('calendar-use').addEventListener('click', showNextStep);
+  byId('count-use').addEventListener('click', showNextStep);
 }
 
 /** Connects the settings and the buttons that open the player and the studio. */

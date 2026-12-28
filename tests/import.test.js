@@ -148,3 +148,34 @@ describe('merging', () => {
     assert.equal(sessions.length, 2);
   });
 });
+
+describe('Technogym', () => {
+  it('combines the machines of one day and ignores the club', async () => {
+    const machine = (on, pr, st = []) => ({
+      phId: 'abc',
+      on,
+      facility: 'My club',
+      performedData: { pr, st: st.map((set) => ({ pr: set })) },
+    });
+    const pair = (n, v) => ({ n, v });
+    const records = [
+      machine(
+        '2026-12-14T18:05:00',
+        [pair('Duration', 600)],
+        [
+          [pair('IsoWeight', 40), pair('IsoReps', 10)],
+          [pair('IsoWeight', 40), pair('IsoReps', 10)],
+        ],
+      ),
+      machine('2026-12-14T18:20:00', [pair('Duration', 1200), pair('HDistance', 3000)]),
+      machine('2026-12-10T07:00:00', [pair('Duration', 900), pair('RowingDistance', 2500)]),
+    ];
+    const file = new File([JSON.stringify(records)], 'indooractivities.json');
+    const { sessions } = await readFile(file);
+    assert.equal(sessions.length, 2);
+    assert.equal(sessions[1].durationSeconds, 1800);
+    assert.equal(sessions[1].sets.length, 2);
+    assert.equal(sessions[0].category, 'row');
+    assert.doesNotMatch(JSON.stringify(sessions), /My club/);
+  });
+});
