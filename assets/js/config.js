@@ -7,6 +7,7 @@
  * repoUrl      Link to the source code. Leave empty to hide the star and contact links.
  * donateUrl    Link to a donation page. Leave empty to hide the button.
  * brand        Name at the bottom of every card. The address helps people find the site.
+ * counterUrl   Address of the counter in the counter folder. Leave empty to count nothing.
  * lastUpdated  Month and year shown on the legal pages.
  */
 export const config = {
@@ -16,5 +17,6 @@ export const config = {
   repoUrl: 'https://github.com/yearinreps/yearinreps.github.io',
   donateUrl: 'https://paypal.me/cindysteward',
   brand: 'yearinreps.com',
+  counterUrl: 'https://count.yearinreps.com',
   lastUpdated: 'December 2026',
 };

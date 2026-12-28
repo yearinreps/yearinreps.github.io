@@ -107,10 +107,10 @@ describe('gym visits', () => {
   it('finds dates below the title and duration, and leaves the club out', () => {
     const drafts = read([
       'My history',
-      'Club visit Rotterdam North',
+      'Club visit City North',
       '69 min',
       '21 December 2026',
-      'Club visit Rotterdam South',
+      'Club visit City South',
       '66 min',
       '19December 2026',
     ]);

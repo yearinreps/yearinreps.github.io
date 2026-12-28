@@ -5,6 +5,7 @@ import text from './i18n/en.js';
 import { loadFonts } from './render/painter.js';
 import { BackButton } from './ui/backButton.js';
 import { CalendarView } from './ui/calendarView.js';
+import { countRecap, countVisitor } from './ui/counter.js';
 import { CountView } from './ui/countView.js';
 import { byId, scrollToElement } from './ui/dom.js';
 import { readDroppedFiles } from './ui/droppedFiles.js';
@@ -57,8 +58,16 @@ function showMessage(message) {
   messageTimer = setTimeout(() => element.classList.remove('is-visible'), MESSAGE_MS);
 }
 
+/** Counts the recap, unless it is the example. */
+function countOwnRecap() {
+  if (!store.isExample) {
+    countRecap();
+  }
+}
+
 /** Opens the player. */
 function play() {
+  countOwnRecap();
   backButton.enter();
   player.open();
 }
@@ -142,6 +151,7 @@ function connectRecap() {
   );
   byId('play-button').addEventListener('click', play);
   byId('studio-button').addEventListener('click', () => {
+    countOwnRecap();
     backButton.enter();
     studio.open();
   });
@@ -182,6 +192,7 @@ connectReview();
 connectAlternatives();
 connectRecap();
 protectManualWork();
+countVisitor();
 byId('in-app-note').hidden = !isInAppBrowser();
 await loadFonts();
 startHero(text);

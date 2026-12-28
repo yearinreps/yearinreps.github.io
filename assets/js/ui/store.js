@@ -245,6 +245,13 @@ export class RecapStore extends EventTarget {
     this.addReadyEntry(this.text.interface.visitsIn(year), 'count', sessions);
   }
 
+  /**
+   * @returns {boolean} Whether the recap shows the example instead of own workouts.
+   */
+  get isExample() {
+    return this.files.some(({ result }) => result?.source === 'demo');
+  }
+
   /** Loads the example. */
   loadDemo() {
     this.files = [];

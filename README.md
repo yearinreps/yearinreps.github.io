@@ -11,16 +11,19 @@ screenshots from any workout app, or without an app at all.
 
 - Reads CSV, Excel, zip, JSON, GPX, TCX, FIT and Apple Health exports, from Strong, Hevy, Strava,
   Garmin and others. Unknown columns can be matched by hand.
-- Reads screenshots of a workout history with on-device text recognition, followed by a check step.
+- Reads screenshots and screen recordings of a workout history with on-device text recognition,
+  followed by a check step.
 - Offers a calendar for people who don't track, including the same days for every week.
 - Merges several sources and counts workouts that appear twice once.
 - Turns the result into up to 20 animated stories, a transparent photo overlay, pictures and video.
 
 ## Privacy by design
 
-There is no server. Files are read in the browser and never uploaded. The site uses no cookies, storage,
-analytics or third-party requests, and a content security policy blocks outgoing connections from the
-page. The text recogniser runs in a worker that only loads its own files from this site.
+Files are read in the browser and never uploaded. There are no cookies, accounts or tracking scripts. A
+content security policy allows the page one outgoing connection: a counter that adds one to the number of
+visitors or recaps. The code in `counter` shows all it does. It stores two totals per day, and browser caching
+prevents double counts, so nobody needs to be recognised. The text recogniser runs in a worker that only
+loads its own files from this site.
 
 ## How it is built
 
@@ -35,6 +38,7 @@ the website.
 | `assets/js/cards`  | One module per group of stories                                         |
 | `assets/js/ui`     | Files, screenshot review, calendar, player and studio                   |
 | `assets/js/i18n`   | All wording                                                             |
+| `counter`          | Cloudflare Worker that keeps the totals                                 |
 | `assets/vendor`    | Tesseract, loaded only when somebody adds a picture                     |
 
 Some decisions worth knowing:

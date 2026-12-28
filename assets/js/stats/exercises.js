@@ -35,7 +35,7 @@ const STATION_PATTERNS = [
   ['barbell', /barbell|bench press \(b|deadlift|squat rack|power clean|snatch/],
   ['dumbbells', /dumbbell|\bdb\b|goblet|arnold/],
   ['kettlebells', /kettlebell|\bkb\b/],
-  ['machines', /machine|leg press|plate loaded|hack squat|train ?more|basic ?fit/],
+  ['machines', /machine|leg press|plate loaded|hack squat/],
   [
     'mat',
     /pilates|plank|crunch|stretch|russian|leg raise|knee raise|push ?up|sit ?up|bridge|yoga|mountain climber|march|dead bug/,
