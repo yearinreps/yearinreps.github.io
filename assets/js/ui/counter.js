@@ -20,7 +20,7 @@ function addOne(path) {
   }).catch(() => {});
 }
 
-/** Counts somebody who opens the front page. */
+/** Counts somebody who visits the site, whichever page they open first. */
 export function countVisitor() {
   addOne('/visit');
 }

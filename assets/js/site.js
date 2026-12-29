@@ -1,7 +1,8 @@
 /**
- * @file Fills in publisher details and optional links. Loaded on every page.
+ * @file Fills in publisher details and optional links, and counts the visitor. Loaded on every page.
  */
 import { config } from './config.js';
+import { countVisitor } from './ui/counter.js';
 
 const links = {
   authorUrl: config.authorUrl,
@@ -58,3 +59,4 @@ function showOptionalParts() {
 
 fillDetails();
 showOptionalParts();
+countVisitor();
