@@ -8,6 +8,7 @@
  * donateUrl    Link to a donation page. Leave empty to hide the button.
  * brand        Name at the bottom of every card. The address helps people find the site.
  * counterUrl   Address of the counter in the counter folder. Leave empty to count nothing.
+ * hevyClientId Public id of the app at Hevy. Leave empty to switch off the Hevy login.
  * lastUpdated  Month and year shown on the legal pages.
  */
 export const config = {
@@ -18,5 +19,6 @@ export const config = {
   donateUrl: 'https://paypal.me/cindysteward',
   brand: 'yearinreps.com',
   counterUrl: 'https://count.yearinreps.com',
-  lastUpdated: 'December 2026',
+  hevyClientId: '04295a37d6e5041330b7916854b39221',
+  lastUpdated: 'January 2027',
 };

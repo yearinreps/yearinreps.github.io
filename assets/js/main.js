@@ -12,6 +12,7 @@ import { readDroppedFiles } from './ui/droppedFiles.js';
 import { download, share } from './ui/exporter.js';
 import { FilesView } from './ui/filesView.js';
 import { startHero } from './ui/hero.js';
+import { takeHevyAnswer } from './ui/hevyConnection.js';
 import { connectPictureSheet } from './ui/pictureSheet.js';
 import { isInAppBrowser } from './ui/platform.js';
 import { Player } from './ui/player.js';
@@ -91,6 +92,23 @@ async function addFiles(files) {
     await store.addFiles(files, (entry, fraction) => filesView.showProgress(entry, fraction));
     showNextStep();
   }
+}
+
+/** Continues after the visitor logged in at Hevy. */
+async function continueFromHevy() {
+  const answer = takeHevyAnswer();
+  if (!answer) {
+    return;
+  }
+  scrollToElement(byId('start'));
+  if (answer.error === 'declined') {
+    showMessage(text.interface.hevyDeclined);
+    return;
+  }
+  await store.addHevyAccount(answer.code ?? null, (entry, fraction) =>
+    filesView.showProgress(entry, fraction),
+  );
+  showNextStep();
 }
 
 /** Connects the file input and drag and drop. */
@@ -196,3 +214,4 @@ byId('in-app-note').hidden = !isInAppBrowser();
 await loadFonts();
 startHero(text);
 startThanks(text, showMessage);
+await continueFromHevy();

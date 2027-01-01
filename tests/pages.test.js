@@ -51,7 +51,7 @@ describe('pages', () => {
   it('may reach the counter when they count the visitor', () => {
     const { counterUrl } = config;
     for (const { name, html } of pages.filter(({ html }) => html.includes('js/site.js'))) {
-      assert.ok(html.includes(`connect-src ${counterUrl};`), name);
+      assert.match(find(html, /connect-src ([^;]+);/), new RegExp(`^${counterUrl}( |$)`), name);
     }
   });
 

@@ -20,9 +20,11 @@ with exports and screenshots from any workout app, or without an app at all.
 ## Privacy by design
 
 Files are read in the browser and never uploaded. There are no cookies, accounts or tracking scripts. A
-content security policy allows the page one outgoing connection: a counter that adds one to the number of
+content security policy allows two outgoing connections. The first is a counter that adds one to the number of
 visitors or recaps. The code in `counter` shows all it does. It stores two totals per day, and browser caching
-prevents double counts, so nobody needs to be recognised. The text recogniser runs in a worker that only
+prevents double counts, so nobody needs to be recognised. The second is Hevy, for visitors who connect their
+account. Their workouts go from Hevy to their own browser. The Worker only swaps the login code for a temporary
+key, because that takes a secret, and keeps nothing. The text recogniser runs in a worker that only
 loads its own files from this site.
 
 ## How it is built
@@ -38,7 +40,7 @@ the website.
 | `assets/js/cards`  | One module per group of stories                                         |
 | `assets/js/ui`     | Files, screenshot review, calendar, player and studio                   |
 | `assets/js/i18n`   | All wording                                                             |
-| `counter`          | Cloudflare Worker that keeps the totals                                 |
+| `counter`          | Cloudflare Worker that keeps the totals and finishes the Hevy login     |
 | `assets/vendor`    | Tesseract, loaded only when somebody adds a picture                     |
 
 Some decisions worth knowing:

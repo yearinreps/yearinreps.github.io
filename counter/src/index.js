@@ -1,8 +1,10 @@
 /**
  * @file A counter for Year in Reps, on Cloudflare Workers. It keeps two totals per day and nothing
- * about the people behind them: no addresses, no identifiers, no log.
+ * about the people behind them: no addresses, no identifiers, no log. It also finishes the login of
+ * visitors who connect Hevy, without keeping anything.
  */
 import { DurableObject } from 'cloudflare:workers';
+import { swapLoginCode } from './hevy.js';
 import {
   COUNTERS,
   OWNER_KEEP_SECONDS,
@@ -14,6 +16,7 @@ import {
 } from './rules.js';
 
 const PREFLIGHT_SECONDS = 86400;
+const HEVY_PATH = '/hevy';
 
 /** Stores the totals. */
 export class Totals extends DurableObject {
@@ -119,13 +122,17 @@ export default {
     const origin = request.headers.get('Origin');
     const { pathname } = new URL(request.url);
     const counter = COUNTERS[pathname];
-    if (!isOwnSite(origin) || (!counter && pathname !== '/stats')) {
+    if (!isOwnSite(origin) || (!counter && !['/stats', HEVY_PATH].includes(pathname))) {
       return new Response('Not found', { status: 404 });
     }
     if (request.method === 'OPTIONS') {
       return answerPreflight(origin);
     }
-    if (request.method !== 'GET') {
+    if (pathname === HEVY_PATH && request.method === 'POST') {
+      const { status, body } = await swapLoginCode(request, env);
+      return answer(origin, status, 'no-store', body);
+    }
+    if (request.method !== 'GET' || pathname === HEVY_PATH) {
       return answer(origin, 405, 'no-store');
     }
     const owner = await isOwner(request, env.STATS_CODE);

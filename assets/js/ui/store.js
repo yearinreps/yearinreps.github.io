@@ -7,6 +7,7 @@
  * @property {'reading'|'review'|'ready'|'failed'} status Reading status.
  * @property {File} [file] Original file, kept to read it again with other units.
  * @property {string} [pastedText] Text pasted by the visitor.
+ * @property {string|null} [hevyCode] Login code of Hevy, null when the login went wrong.
  * @property {Blob[]} [pictures] Screenshots that were added together, or frames of a recording.
  * @property {File} [recording] Screen recording.
  * @property {import('../import/screenshotText.js').WorkoutDraft[]} [drafts] Workouts to check.
@@ -22,6 +23,7 @@ import { createDemoSessions } from '../demo.js';
 import { createFormatter } from '../format.js';
 import { categorizeActivity } from '../import/activities.js';
 import { ImportError } from '../import/errors.js';
+import { readHevyAccount } from '../import/hevyAccount.js';
 import {
   isPicture,
   readFile,
@@ -46,6 +48,25 @@ function detectUnits() {
   const isAmerican =
     navigator.language === 'en-US' && /^(America|US|Pacific\/Honolulu)/.test(timeZone);
   return isAmerican ? { weight: 'lb', distance: 'mi' } : { weight: 'kg', distance: 'km' };
+}
+
+/**
+ * Hands an entry over to the right reader.
+ * @param {AddedFile} entry Entry with a file, pasted text or a login code.
+ * @param {object} options Reader options.
+ * @param {(fraction: number) => void} onProgress Progress callback.
+ * @returns {Promise<import('../import/table.js').ImportResult>} Import result.
+ */
+async function readEntry({ file, pastedText, hevyCode }, options, onProgress) {
+  if (hevyCode === null) {
+    throw new ImportError('hevy');
+  }
+  if (hevyCode) {
+    return readHevyAccount(hevyCode, onProgress);
+  }
+  return pastedText === undefined
+    ? readFile(file, options, onProgress)
+    : readPastedText(pastedText, options);
 }
 
 /** Single source of truth for the interface. Emits "change" when the data changes. */
@@ -224,6 +245,16 @@ export class RecapStore extends EventTarget {
   }
 
   /**
+   * Reads the workouts of a connected Hevy account.
+   * @param {string|null} hevyCode Login code, null when the login went wrong.
+   * @param {(entry: AddedFile, fraction: number) => void} onProgress Progress callback.
+   */
+  async addHevyAccount(hevyCode, onProgress) {
+    const entry = this.addEntry({ name: this.text.interface.hevyAccount, hevyCode });
+    await this.read(entry, {}, (fraction) => onProgress(entry, fraction));
+  }
+
+  /**
    * Replaces the days marked on the calendar.
    * @param {import('../import/session.js').Session[]} sessions Marked days.
    */
@@ -282,10 +313,7 @@ export class RecapStore extends EventTarget {
     await new Promise((resolve) => setTimeout(resolve));
     const readerOptions = { weightUnit: this.units.weight, ...entry.options };
     try {
-      entry.result =
-        entry.pastedText === undefined
-          ? await readFile(entry.file, readerOptions, onProgress)
-          : readPastedText(entry.pastedText, readerOptions);
+      entry.result = await readEntry(entry, readerOptions, onProgress);
       entry.sessions = entry.result.sessions.map((session) => ({ ...session, fileId: entry.id }));
       entry.weightUnit = readerOptions.weightUnit;
       entry.error = null;

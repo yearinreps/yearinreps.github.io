@@ -637,6 +637,9 @@ export default {
       'This picture won\u2019t open here. Make a screenshot on your phone or save it as JPG or PNG.',
     reader:
       'The screenshot reader couldn\u2019t start. Check your connection and try again, or update your browser. The calendar always works.',
+    hevy: 'Hevy didn\u2019t send your workouts. Connect again, or add your Hevy export here.',
+    hevybusy: 'Hevy is busy right now. Connect again in five minutes.',
+    hevyempty: 'There are no workouts in this Hevy account yet.',
     failed:
       'This file couldn\u2019t be read. Try exporting it again, or add your days on the calendar.',
   },
@@ -644,6 +647,8 @@ export default {
     reading: 'Reading',
     readingRecording: 'Reading your recording, keep this page open.',
     recordingName: 'Screen recording',
+    hevyAccount: 'Your Hevy account',
+    hevyDeclined: 'Hevy is not connected',
     visitsIn: (year) => `Visits in ${year}`,
     typeNumber: 'Type how often you went',
     useNumber: (count, year) => `Use ${count} visits in ${year}`,
