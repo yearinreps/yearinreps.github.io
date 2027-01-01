@@ -48,12 +48,3 @@ export function toShares(counter) {
     .sort(([, a], [, b]) => b - a)
     .map(([id, value]) => ({ id, share: value / total }));
 }
-
-/**
- * Returns the middle value of a list.
- * @param {number[]} values Values.
- * @returns {number} Upper median.
- */
-export function median(values) {
-  return [...values].sort((a, b) => a - b)[values.length >> 1];
-}

@@ -240,10 +240,13 @@ export default {
     progress: {
       name: 'Glow up',
       title: 'Glow up',
-      lift: (exercise, percent) => `${exercise} went up ${percent}% between the start and now.`,
-      distance: (percent) => `Your longest runs grew by ${percent}%.`,
-      then: 'then',
-      now: 'now',
+      lift: (exercise, percent) =>
+        `${exercise} went up ${percent}% from your first workout to your heaviest.`,
+      distance: (percent) => `Your longest run went ${percent}% further than your first three.`,
+      labels: {
+        lift: { from: 'first', to: 'heaviest' },
+        distance: { from: 'early', to: 'longest' },
+      },
     },
     records: {
       name: 'Records',

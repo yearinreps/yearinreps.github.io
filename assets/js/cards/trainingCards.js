@@ -274,45 +274,45 @@ export const progressCard = {
     painter.ring(LARGE_PLATE.x, LARGE_PLATE.y, large * 0.86 * largeScale, 16, palette.background);
     painter.circle(smallX, smallY, small * smallScale, palette.tertiary);
     painter.ring(smallX, smallY, small * 0.86 * smallScale, 10, palette.secondary);
-    const thenColor = readableOn(palette.tertiary);
+    const fromColor = readableOn(palette.tertiary);
     painter.headline(formatValue(from), {
       x: smallX - small * 0.6,
       y: smallY - 26,
       width: small * 1.2,
       capHeight: 62,
-      color: thenColor,
+      color: fromColor,
       align: 'center',
       delay: 0.6,
     });
     const label = { align: 'center', weight: 700 };
-    const thenStyle = {
+    const fromStyle = {
       ...label,
       x: smallX,
       y: smallY + 58,
       size: 38,
-      color: thenColor,
+      color: fromColor,
       delay: 0.7,
     };
-    painter.paragraph(copy.then, thenStyle);
-    const nowColor = readableOn(palette.primary);
+    painter.paragraph(copy.labels[kind].from, fromStyle);
+    const toColor = readableOn(palette.primary);
     painter.headline(formatValue(to), {
       x: LARGE_PLATE.x - 265,
       y: LARGE_PLATE.y - 80,
       width: 530,
       capHeight: 132,
-      color: nowColor,
+      color: toColor,
       align: 'center',
       delay: 1.1,
     });
-    const nowStyle = {
+    const toStyle = {
       ...label,
       x: LARGE_PLATE.x,
       y: LARGE_PLATE.y + 88,
       size: 54,
-      color: nowColor,
+      color: toColor,
       delay: 1.2,
     };
-    painter.paragraph(copy.now, nowStyle);
+    painter.paragraph(copy.labels[kind].to, toStyle);
   },
   describe: describeProgress,
 };

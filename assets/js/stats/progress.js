@@ -3,15 +3,15 @@
  */
 import { normalize } from '../import/text.js';
 import { dayNumber } from './calendar.js';
-import { maxBy, median, sumBy } from './collections.js';
+import { maxBy, sumBy } from './collections.js';
 import { displayName } from './exercises.js';
 
 const DISTANCE_CATEGORIES = ['run', 'ride', 'swim', 'hike', 'walk', 'row'];
 const MIN_LIFT_SESSIONS = 4;
 const MIN_LIFT_SPAN_DAYS = 20;
-const MIN_LIFT_REPS = 3;
 const LIFT_GROWTH = { min: 0.05, max: 2 };
 const MIN_RUNS = 6;
+const FIRST_RUNS = 3;
 const MIN_RUN_GROWTH = 0.1;
 const MIN_PACE_RUN_KM = 2.9;
 const FASTEST_PLAUSIBLE_PACE = 150;
@@ -102,16 +102,16 @@ export function findRecords(sessions) {
 }
 
 /**
- * Compares the typical weight at the start of a period with the typical weight at the end.
+ * Compares the heaviest set of the first workout with the heaviest set of the whole period.
  *
- * Medians are used so that one unusual machine cannot fake progress.
- * @param {import('../import/session.js').Session[]} sessions Sessions in the period.
+ * Both numbers are in the visitor's own log, so they can be recognised and checked.
+ * @param {import('../import/session.js').Session[]} sessions Sessions in the period, sorted.
  * @returns {object|null} The most convincing improvement.
  */
 function findLiftProgress(sessions) {
   const byExercise = new Map();
   for (const { start, sets } of sessions) {
-    for (const set of sets.filter((item) => isWeighted(item) && item.reps >= MIN_LIFT_REPS)) {
+    for (const set of sets.filter(isWeighted)) {
       const key = normalize(set.exercise);
       if (!byExercise.has(key)) {
         byExercise.set(key, { exercise: displayName(set.exercise), bestBySession: new Map() });
@@ -126,9 +126,8 @@ function findLiftProgress(sessions) {
     const weights = [...bestBySession.values()];
     const spanDays = dayNumber(starts.at(-1)) - dayNumber(starts[0]);
     if (weights.length >= MIN_LIFT_SESSIONS && spanDays >= MIN_LIFT_SPAN_DAYS) {
-      const third = Math.max(2, Math.floor(weights.length / 3));
-      const from = median(weights.slice(0, third));
-      const to = median(weights.slice(-third));
+      const from = weights[0];
+      const to = Math.max(...weights);
       const growth = to / from - 1;
       if (growth >= LIFT_GROWTH.min && growth <= LIFT_GROWTH.max) {
         const loadFactor = to >= 20 ? 1.3 : 0.8;
@@ -141,8 +140,10 @@ function findLiftProgress(sessions) {
 }
 
 /**
- * Compares the longest early run with the longest recent run.
- * @param {import('../import/session.js').Session[]} sessions Sessions in the period.
+ * Compares the longest of the first runs with the longest run of the whole period.
+ *
+ * A single first run says little, because it is often an easy one.
+ * @param {import('../import/session.js').Session[]} sessions Sessions in the period, sorted.
  * @returns {object|null} Improvement in running distance.
  */
 function findRunProgress(sessions) {
@@ -152,8 +153,8 @@ function findRunProgress(sessions) {
   if (distances.length < MIN_RUNS) {
     return null;
   }
-  const from = Math.max(...distances.slice(0, 3));
-  const to = Math.max(...distances.slice(distances.length >> 1));
+  const from = Math.max(...distances.slice(0, FIRST_RUNS));
+  const to = Math.max(...distances);
   const growth = to / from - 1;
   return growth > MIN_RUN_GROWTH ? { kind: 'distance', from, to, growth } : null;
 }
