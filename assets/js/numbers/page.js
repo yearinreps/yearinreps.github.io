@@ -7,7 +7,14 @@ import { byId, createElement } from '../ui/dom.js';
 import { canShare, download } from '../ui/exporter.js';
 import { drawGrowth, layOutChart, LINES } from './growthChart.js';
 import { drawReport, REPORT_HEIGHT, REPORT_WIDTH } from './report.js';
-import { describeTotals, formatDay, formatNumber, listKeyFigures, plural } from './text.js';
+import {
+  describeHevyRecaps,
+  describeTotals,
+  formatDay,
+  formatNumber,
+  listKeyFigures,
+  plural,
+} from './text.js';
 import { summarizeTotals } from './totals.js';
 
 const CODE_KEY = 'year-in-reps-stats-code';
@@ -73,7 +80,7 @@ function askAsOwner(path, code, cache) {
  * @param {string} code Private code.
  */
 function leaveOwnVisitsOut(code) {
-  for (const path of ['/visit', '/recap']) {
+  for (const path of ['/visit', '/recap', '/hevy-recap']) {
     askAsOwner(path, code, 'reload').catch(() => {});
   }
 }
@@ -93,7 +100,7 @@ function showMessage(message) {
 /** Shows the key figures. */
 function showKeyFigures() {
   byId('key-figures').replaceChildren(
-    ...listKeyFigures(figures).map(({ label, value, detail }) =>
+    ...[...listKeyFigures(figures), describeHevyRecaps(figures)].map(({ label, value, detail }) =>
       createElement('div', {}, [
         createElement('dt', { textContent: label }),
         createElement('dd', {}, [
@@ -200,10 +207,11 @@ function showChart(kind, one, many) {
 
 /** Fills the table, newest day first. */
 function showTable() {
-  const cells = ({ day, visitors, recaps }) => [
+  const cells = ({ day, visitors, recaps, hevyRecaps = 0 }) => [
     createElement('th', { scope: 'row', textContent: formatDay(day) }),
     createElement('td', { textContent: formatNumber(visitors) }),
     createElement('td', { textContent: formatNumber(recaps) }),
+    createElement('td', { textContent: formatNumber(hevyRecaps) }),
   ];
   const rows = figures.every.toReversed().map((day) => createElement('tr', {}, cells(day)));
   const { visitors, recaps } = figures.baseline;
@@ -211,6 +219,7 @@ function showTable() {
     createElement('th', { scope: 'row', textContent: 'Before the counter' }),
     createElement('td', { textContent: formatNumber(visitors) }),
     createElement('td', { textContent: formatNumber(recaps) }),
+    createElement('td', { textContent: formatNumber(0) }),
   ];
   byId('days').replaceChildren(...rows, createElement('tr', {}, before));
 }
@@ -298,6 +307,7 @@ connect();
 connectGrowth();
 await loadFonts();
 if (savedCode()) {
+  leaveOwnVisitsOut(savedCode());
   await load(savedCode());
 } else {
   byId('gate').hidden = false;

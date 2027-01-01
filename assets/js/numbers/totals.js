@@ -1,7 +1,7 @@
 /**
  * @file Turns the daily totals of the counter into the figures on the private stats page.
  *
- * @typedef {{day: string, visitors: number, recaps: number}} DayTotal
+ * @typedef {{day: string, visitors: number, recaps: number, hevyRecaps: number}} DayTotal
  */
 const DAY_MS = 86400000;
 const CHART_DAYS = 30;
@@ -31,12 +31,12 @@ function fillDays(days, from, to) {
   const length = Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS) + 1;
   return Array.from({ length: Math.max(0, length) }, (_, index) => {
     const day = addDays(from, index);
-    return known.get(day) ?? { day, visitors: 0, recaps: 0 };
+    return known.get(day) ?? { day, visitors: 0, recaps: 0, hevyRecaps: 0 };
   });
 }
 
 /**
- * Adds up both totals.
+ * Adds up the visitors and the recaps.
  * @param {DayTotal[]} days Days.
  * @returns {{visitors: number, recaps: number}} Sums.
  */
@@ -83,6 +83,7 @@ export function summarizeTotals({ today, baseline, days }) {
   return {
     visitors,
     recaps: counted.recaps + baseline.recaps,
+    hevyRecaps: every.reduce((sum, day) => sum + (day.hevyRecaps ?? 0), 0),
     baseline,
     today: every.at(-1),
     week: sumDays(fillDays(days, addDays(today, 1 - WEEK), today)),

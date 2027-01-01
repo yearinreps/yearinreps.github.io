@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="assets/css/fonts.css" />
     <link rel="stylesheet" href="assets/css/base.css" />
     <script type="module" src="assets/js/site.js"></script>
+    <script type="module" src="assets/js/hevy.js"></script>
   </head>
   <body class="text-page">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -55,7 +56,18 @@
         Every set you logged in Hevy is in one small file. Add it here and get your year back as
         stories, from your total weight to the lift that grew the most.
       </p>
-      <p class="actions"><a class="button" href="./#start">Make mine</a></p>
+      <p class="actions">
+        <a class="button" href="./#start">Make mine</a>
+        <button
+          type="button"
+          class="button button--outline"
+          id="connect-hevy"
+          data-hevy-login
+          hidden
+        >
+          Connect Hevy
+        </button>
+      </p>
       <figure class="examples">
         <div>
           <img
@@ -99,9 +111,17 @@
         <li>The exercise you would be, and a spirit animal</li>
       </ul>
       <h2>Good to know</h2>
+      <details data-hevy-login hidden>
+        <summary>Can I do it without a file?</summary>
+        <p>
+          Yes. Choose Connect Hevy at the top of this page and log in. Year in Reps can read your
+          workouts and can&#8217;t change anything.
+          <a href="hevy.html">Here is how it works</a>.
+        </p>
+      </details>
       <details>
         <summary>Do I need Hevy Pro?</summary>
-        <p>No. The export is part of the free version.</p>
+        <p>No. It works with every Hevy account.</p>
       </details>
       <details>
         <summary>My dates aren&#8217;t recognised</summary>

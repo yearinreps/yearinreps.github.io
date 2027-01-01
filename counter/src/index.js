@@ -1,5 +1,5 @@
 /**
- * @file A counter for Year in Reps, on Cloudflare Workers. It keeps two totals per day and nothing
+ * @file A counter for Year in Reps, on Cloudflare Workers. It keeps totals per day and nothing
  * about the people behind them: no addresses, no identifiers, no log. It also finishes the login of
  * visitors who connect Hevy, without keeping anything.
  */

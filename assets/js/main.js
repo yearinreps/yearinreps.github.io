@@ -12,7 +12,7 @@ import { readDroppedFiles } from './ui/droppedFiles.js';
 import { download, share } from './ui/exporter.js';
 import { FilesView } from './ui/filesView.js';
 import { startHero } from './ui/hero.js';
-import { takeHevyAnswer } from './ui/hevyConnection.js';
+import { offerHevy, takeHevyAnswer } from './ui/hevyConnection.js';
 import { connectPictureSheet } from './ui/pictureSheet.js';
 import { isInAppBrowser } from './ui/platform.js';
 import { Player } from './ui/player.js';
@@ -62,7 +62,7 @@ function showMessage(message) {
 /** Counts the recap, unless it is the example. */
 function countOwnRecap() {
   if (!store.isExample) {
-    countRecap();
+    countRecap(store.usesHevyAccount);
   }
 }
 
@@ -209,6 +209,7 @@ connectPictureSheet();
 connectReview();
 connectAlternatives();
 connectRecap();
+offerHevy(store);
 protectManualWork();
 byId('in-app-note').hidden = !isInAppBrowser();
 await loadFonts();

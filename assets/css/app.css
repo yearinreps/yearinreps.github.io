@@ -67,6 +67,25 @@ section {
   gap: clamp(24px, 4vw, 56px);
   margin-top: 32px;
 }
+.hevy-offer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding: 20px 22px 20px 32px;
+  border-radius: 34px;
+  box-shadow: inset 0 0 0 3px var(--night);
+}
+.hevy-offer p {
+  flex: 1 1 240px;
+  margin: 0;
+}
+.hevy-offer strong {
+  display: block;
+  font-size: 1.25rem;
+}
 .drop-zone {
   position: relative;
   display: flex;
@@ -862,6 +881,12 @@ input[type='range'] {
     justify-self: center;
     width: min(78%, 340px);
     margin: 12px 0 0;
+  }
+  .hevy-offer {
+    padding: 22px 26px 26px;
+  }
+  .hevy-offer .button {
+    flex: 1 1 100%;
   }
   .drop-zone {
     min-height: 210px;

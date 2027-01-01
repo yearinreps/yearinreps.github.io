@@ -63,6 +63,19 @@ export function listKeyFigures({ visitors, recaps, recapsPerHundred, perDay, bus
 }
 
 /**
+ * Describes the recaps with a connected Hevy account. Only for the page, not for the picture.
+ * @param {object} figures Figures.
+ * @returns {{label: string, value: string, detail: string}} Key figure.
+ */
+export function describeHevyRecaps({ hevyRecaps }) {
+  return {
+    label: 'With Hevy login',
+    value: formatNumber(hevyRecaps),
+    detail: 'of all recaps',
+  };
+}
+
+/**
  * Writes the totals as one sentence, for a resume or a post.
  * @param {object} figures Figures.
  * @returns {string} Sentence.

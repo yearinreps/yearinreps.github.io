@@ -1,5 +1,5 @@
 /**
- * @file Connects the button on the Hevy page.
+ * @file Connects the button on the pages about Hevy.
  */
 import { config } from './config.js';
 import { byId } from './ui/dom.js';

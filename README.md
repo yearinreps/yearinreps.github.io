@@ -21,7 +21,7 @@ with exports and screenshots from any workout app, or without an app at all.
 
 Files are read in the browser and never uploaded. There are no cookies, accounts or tracking scripts. A
 content security policy allows two outgoing connections. The first is a counter that adds one to the number of
-visitors or recaps. The code in `counter` shows all it does. It stores two totals per day, and browser caching
+visitors or recaps. The code in `counter` shows all it does. It stores only totals per day, and browser caching
 prevents double counts, so nobody needs to be recognised. The second is Hevy, for visitors who connect their
 account. Their workouts go from Hevy to their own browser. The Worker only swaps the login code for a temporary
 key, because that takes a secret, and keeps nothing. The text recogniser runs in a worker that only

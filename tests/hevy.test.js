@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
 import { swapLoginCode } from '../counter/src/hevy.js';
 import { readHevyAccount } from '../assets/js/import/hevyAccount.js';
-import { readPastedText } from '../assets/js/import/index.js';
+import { readFile, readPastedText } from '../assets/js/import/index.js';
 import { mergeSessions } from '../assets/js/import/merge.js';
 
 const SETTINGS = { HEVY_CLIENT_ID: 'id', HEVY_CLIENT_SECRET: 'secret' };
@@ -144,5 +144,37 @@ describe('hevy login', () => {
     mock.restoreAll();
     mock.method(globalThis, 'fetch', async () => Promise.reject(new TypeError('offline')));
     assert.deepEqual(await swapLoginCode(createLogin('code'), SETTINGS), { status: 502 });
+  });
+});
+
+describe('Hevy export', () => {
+  const HEADER =
+    'title,start_time,end_time,description,exercise_title,superset_id,exercise_notes,set_index,set_type';
+
+  /**
+   * Reads a file the way the site does.
+   * @param {string} content Content.
+   * @returns {Promise<object>} Import result.
+   */
+  function readExport(content) {
+    return readFile(new File([content], 'workout_data.csv', { type: 'text/csv' }), {});
+  }
+
+  it('reads pounds and miles', async () => {
+    const { source, sessions } = await readExport(
+      `${HEADER},weight_lbs,reps,distance_miles,duration_seconds,rpe\n` +
+        'Push,"28 Mar 2026, 17:29","28 Mar 2026, 18:35",,Bench Press (Barbell),,,0,normal,100,8,,,\n' +
+        'Push,"28 Mar 2026, 17:29","28 Mar 2026, 18:35",,Treadmill,,,0,normal,,,1,600,\n',
+    );
+    assert.equal(source, 'hevy');
+    assert.equal(sessions.length, 1);
+    assert.equal(sessions[0].durationSeconds, 3960);
+    assert.equal(sessions[0].sets[0].weightKg.toFixed(2), '45.36');
+    assert.equal(sessions[0].distanceKm.toFixed(2), '1.61');
+  });
+
+  it('explains what to do with body measurements', async () => {
+    const file = 'date,weight_kg,fat_percent,neck_cm\n"28 Mar 2026, 00:00",72.5,,\n';
+    await assert.rejects(readExport(file), { code: 'measurements' });
   });
 });

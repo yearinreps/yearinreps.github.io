@@ -63,7 +63,7 @@ dd {
 }
 .key-figures {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 28px 24px;
   margin: clamp(20px, 3vw, 36px) 0 clamp(28px, 4vw, 44px);
 }
@@ -202,6 +202,11 @@ th,
 td {
   padding: 8px 0;
   text-align: left;
+}
+th + th,
+th + td,
+td + td {
+  padding-left: 12px;
 }
 th {
   font-weight: 600;

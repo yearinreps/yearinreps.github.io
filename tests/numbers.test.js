@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { COUNTERS, dayOf, isOwnSite, isRobot, readBaseline, toDays } from '../counter/src/rules.js';
 import { pickTicks } from '../assets/js/numbers/growthChart.js';
-import { describeTotals, listKeyFigures } from '../assets/js/numbers/text.js';
+import { describeHevyRecaps, describeTotals, listKeyFigures } from '../assets/js/numbers/text.js';
 import { summarizeTotals } from '../assets/js/numbers/totals.js';
 
 const BASELINE = { visitors: 100, recaps: 40 };
@@ -35,16 +35,18 @@ describe('counter', () => {
       { day: '2026-12-28', kind: 'recaps', count: 2 },
       { day: '2026-12-28', kind: 'visitors', count: 5 },
       { day: '2026-12-29', kind: 'visitors', count: 1 },
+      { day: '2026-12-29', kind: 'hevyRecaps', count: 1 },
     ];
     assert.deepEqual(toDays(rows), [
-      { day: '2026-12-28', visitors: 5, recaps: 2 },
-      { day: '2026-12-29', visitors: 1, recaps: 0 },
+      { day: '2026-12-28', visitors: 5, recaps: 2, hevyRecaps: 0 },
+      { day: '2026-12-29', visitors: 1, recaps: 0, hevyRecaps: 1 },
     ]);
   });
 
   it('counts a browser once a year and a recap once a day', () => {
     assert.equal(COUNTERS['/visit'].keepSeconds, 31536000);
     assert.equal(COUNTERS['/recap'].keepSeconds, 86400);
+    assert.equal(COUNTERS['/hevy-recap'].keepSeconds, 86400);
   });
 });
 
@@ -63,18 +65,20 @@ describe('stats page', () => {
   it('calculates the figures over quiet days as well', () => {
     const days = [
       { day: '2026-12-29', visitors: 10, recaps: 4 },
-      { day: '2026-12-30', visitors: 30, recaps: 10 },
+      { day: '2026-12-30', visitors: 30, recaps: 10, hevyRecaps: 3 },
       { day: '2027-01-02', visitors: 20, recaps: 1 },
     ];
     const figures = summarizeTotals({ today: '2027-01-03', baseline: BASELINE, days });
     assert.equal(figures.visitors, 160);
+    assert.equal(figures.hevyRecaps, 3);
+    assert.equal(describeHevyRecaps(figures).value, '3');
     assert.equal(figures.every.length, 6);
     assert.equal(figures.perDay, 10);
     assert.equal(figures.recapsPerHundred, 25);
     assert.equal(figures.busiest.day, '2026-12-30');
     assert.deepEqual(figures.growth.at(-1), { day: '2027-01-03', visitors: 160, recaps: 55 });
     assert.equal(listKeyFigures(figures).length, 6);
-    assert.deepEqual(figures.today, { day: '2027-01-03', visitors: 0, recaps: 0 });
+    assert.deepEqual(figures.today, { day: '2027-01-03', visitors: 0, recaps: 0, hevyRecaps: 0 });
     assert.deepEqual(figures.week, { visitors: 60, recaps: 15 });
     assert.equal(figures.previousWeek, null);
   });

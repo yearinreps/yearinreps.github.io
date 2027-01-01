@@ -55,6 +55,9 @@ function showOptionalParts() {
   for (const element of document.querySelectorAll('[data-requires]')) {
     element.hidden = !isSecureLink(links[element.dataset.requires]);
   }
+  for (const element of document.querySelectorAll('[data-hevy-login]')) {
+    element.hidden = !(config.hevyClientId && config.hevyIsOpen);
+  }
 }
 
 fillDetails();

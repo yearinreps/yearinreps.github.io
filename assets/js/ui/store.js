@@ -283,6 +283,13 @@ export class RecapStore extends EventTarget {
     return this.files.some(({ result }) => result?.source === 'demo');
   }
 
+  /**
+   * @returns {boolean} Whether workouts came from a connected Hevy account.
+   */
+  get usesHevyAccount() {
+    return this.files.some(({ status, hevyCode }) => status === 'ready' && Boolean(hevyCode));
+  }
+
   /** Loads the example. */
   loadDemo() {
     this.files = [];

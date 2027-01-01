@@ -14,6 +14,7 @@ const DAY_SECONDS = 86400;
 export const COUNTERS = {
   '/visit': { kind: 'visitors', keepSeconds: 365 * DAY_SECONDS },
   '/recap': { kind: 'recaps', keepSeconds: DAY_SECONDS },
+  '/hevy-recap': { kind: 'hevyRecaps', keepSeconds: DAY_SECONDS },
 };
 
 /** How long the browsers of the owner keep the answer, so that they are not counted. */
@@ -60,12 +61,13 @@ export function isRobot(userAgent) {
 /**
  * Turns the stored rows into one entry per day.
  * @param {{day: string, kind: string, count: number}[]} rows Stored rows, sorted by day.
- * @returns {{day: string, visitors: number, recaps: number}[]} Days on which something happened.
+ * @returns {{day: string, visitors: number, recaps: number, hevyRecaps: number}[]} Days on which
+ *   something happened.
  */
 export function toDays(rows) {
   const days = new Map();
   for (const { day, kind, count } of rows) {
-    days.set(day, { day, visitors: 0, recaps: 0, ...days.get(day), [kind]: count });
+    days.set(day, { day, visitors: 0, recaps: 0, hevyRecaps: 0, ...days.get(day), [kind]: count });
   }
   return [...days.values()];
 }

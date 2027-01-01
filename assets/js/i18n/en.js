@@ -617,7 +617,8 @@ export default {
     empty: 'This file has no workouts in it. Check that you exported your workout history.',
     columns: 'Tell us which column is which and we can read this one.',
     dates:
-      'The dates in this file are written in a way we don\u2019t know. Pick the date column below, or change the dates to look like 2026-01-31.',
+      'The dates in this file are written in a way we don\u2019t know. Pick the date column below, or change the dates to look like 2026-01-31. Setting your app to English and exporting again also helps.',
+    measurements: 'This file has body measurements. Go back to your app and export your workouts.',
     zip: 'This zip file won\u2019t open. Try downloading the export again.',
     zipnothing:
       'We found no workout file inside this zip. Unzip it and add the workout file by itself.',

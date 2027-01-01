@@ -25,10 +25,16 @@ export function countVisitor() {
   addOne('/visit');
 }
 
-/** Counts a recap made from own workouts, once per visit. */
-export function countRecap() {
+/**
+ * Counts a recap made from own workouts, once per visit.
+ * @param {boolean} usesHevy Whether the workouts came from a connected Hevy account.
+ */
+export function countRecap(usesHevy) {
   if (!hasCountedRecap) {
     hasCountedRecap = true;
     addOne('/recap');
+    if (usesHevy) {
+      addOne('/hevy-recap');
+    }
   }
 }

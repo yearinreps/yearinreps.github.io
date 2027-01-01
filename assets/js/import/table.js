@@ -18,7 +18,13 @@
  * @property {string} [distanceUnit] Unit that was assumed.
  */
 import { categorizeActivity } from './activities.js';
-import { detectSource, mapColumns, startAtHeader, startAtWidestRow } from './columns.js';
+import {
+  detectSource,
+  hasBodyMeasurements,
+  mapColumns,
+  startAtHeader,
+  startAtWidestRow,
+} from './columns.js';
 import { detectDateOrder, parseDate, parseDuration } from './dates.js';
 import { ImportError } from './errors.js';
 import { KG_PER_LB, KM_PER_MILE, parseNumber } from './numbers.js';
@@ -296,6 +302,9 @@ export function readTable(allRows, options = {}) {
   const hasContent = ['exercise', 'type', 'workout', 'duration', 'distance'].some(
     (field) => columns[field],
   );
+  if (!hasContent && hasBodyMeasurements(rows[0])) {
+    throw new ImportError('measurements');
+  }
   if (!columns.date || !hasContent) {
     throw new ImportError('columns', { rows: startAtWidestRow(allRows) });
   }

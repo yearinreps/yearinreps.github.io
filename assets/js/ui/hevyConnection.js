@@ -5,6 +5,7 @@
  * a login that started here, and it is removed as soon as the answer arrives.
  */
 import { config } from '../config.js';
+import { byId } from './dom.js';
 
 const AUTHORIZE_URL = 'https://hevy.com/oauth/authorize';
 const RETURN_URL = 'https://yearinreps.com/';
@@ -23,6 +24,23 @@ export function connectHevy() {
     state,
   });
   location.assign(address);
+}
+
+/**
+ * Offers the login on the front page. Leaving for Hevy empties the page, so the offer goes away once
+ * workouts were added.
+ * @param {import('./store.js').RecapStore} store Store.
+ */
+export function offerHevy(store) {
+  if (!config.hevyClientId || !config.hevyIsOpen) {
+    return;
+  }
+  const update = () => {
+    byId('hevy-offer').hidden = store.files.some(({ status }) => status !== 'failed');
+  };
+  byId('connect-hevy').addEventListener('click', connectHevy);
+  store.addEventListener('change', update);
+  update();
 }
 
 /**

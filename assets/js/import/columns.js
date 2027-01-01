@@ -216,6 +216,18 @@ export function startAtWidestRow(rows) {
 }
 
 /**
+ * Recognises an export with body measurements, which people pick by mistake instead of workouts.
+ * @param {string[]} headerRow Header cells.
+ * @returns {boolean} Whether the table is about a body.
+ */
+export function hasBodyMeasurements(headerRow) {
+  const names = headerRow.map((header) => normalize(header));
+  return ['fat percent', 'neck', 'waist', 'hips'].some((part) =>
+    names.some((name) => name.startsWith(part)),
+  );
+}
+
+/**
  * Identifies the app that produced a table.
  * @param {string[]} headerRow Header cells.
  * @returns {string} Source id, "generic" when unknown.
