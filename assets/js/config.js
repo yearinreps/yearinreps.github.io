@@ -21,6 +21,6 @@ export const config = {
   brand: 'yearinreps.com',
   counterUrl: 'https://count.yearinreps.com',
   hevyClientId: '04295a37d6e5041330b7916854b39221',
-  hevyIsOpen: false,
+  hevyIsOpen: true,
   lastUpdated: 'January 2027',
 };
