@@ -1,7 +1,7 @@
 # Year in Reps
 
-Your workout year in review, as stories you can swipe through and share. Works with exports and
-screenshots from any workout app, or without an app at all.
+Your last month, half year or whole year of workouts, as stories you can swipe through and share. Works
+with exports and screenshots from any workout app, or without an app at all.
 
 **[Open the site](https://yearinreps.com)** · Made by [Cindy Steward](https://github.com/cindysteward)
 

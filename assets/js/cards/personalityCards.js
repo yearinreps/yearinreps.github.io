@@ -273,7 +273,11 @@ function passRows({ summary, text, format }) {
     [summary.isUndated, rows.perWeek, format.number(summary.sessionsPerWeek, 1)],
     [!summary.isUndated, rows.weekday, text.weekdays[summary.favoriteWeekday]],
     [summary.exerciseCount > 5, rows.exercises, format.number(summary.exerciseCount)],
-    [!summary.isUndated, rows.month, text.months[summary.bestMonth.month]],
+    [
+      !summary.isUndated && summary.months.length >= 3,
+      rows.month,
+      text.months[summary.bestMonth.month],
+    ],
   ];
   return facts
     .filter(([isRelevant]) => isRelevant)

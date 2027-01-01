@@ -8,17 +8,18 @@
       content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; media-src blob:; manifest-src 'self'; connect-src https://count.yearinreps.com; worker-src 'self'; form-action 'none'; base-uri 'none'"
     />
     <meta name="referrer" content="no-referrer" />
-    <title>Year in Reps: free gym wrapped and workout year in review</title>
+    <title>Workout wrapped: monthly and yearly recaps | Year in Reps</title>
     <meta
       name="description"
-      content="Your gym wrapped, free. Turn a Strava, Hevy, Strong or Apple Health export, screenshots or your training days into stories to share. Private, on your device."
+      content="Your fitness wrapped, free, for the last month, half year or whole year. Make a workout recap from Strava, Hevy, Strong, Apple Health or screenshots. No app."
     />
     <meta name="theme-color" content="#1E0B38" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Year in Reps: free gym wrapped and workout year in review" />
+    <meta property="og:site_name" content="Year in Reps" />
+    <meta property="og:title" content="Workout wrapped: monthly and yearly recaps | Year in Reps" />
     <meta
       property="og:description"
-      content="Your gym wrapped, free. Turn a Strava, Hevy, Strong or Apple Health export, screenshots or your training days into stories to share. Private, on your device."
+      content="Your fitness wrapped, free, for the last month, half year or whole year. Make a workout recap from Strava, Hevy, Strong, Apple Health or screenshots. No app."
     />
     <meta property="og:image" content="https://yearinreps.com/assets/img/share.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -33,6 +34,15 @@
     <script type="module" src="assets/js/site.js"></script>
     <link rel="modulepreload" href="assets/js/main.js" />
     <script type="module" src="assets/js/start.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Year in Reps",
+        "alternateName": "yearinreps.com",
+        "url": "https://yearinreps.com/"
+      }
+    </script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -86,8 +96,8 @@
               <span class="hero-line hero-line--second">in reps.</span>
             </h1>
             <p class="lead">
-              Your workout year in review, wrapped up in stories to share. Add an export or
-              screenshots from your app, or tap the days you trained.
+              A free workout wrapped to see and share your progress, monthly or yearly. Add an
+              export or screenshots, or tap the days you trained.
             </p>
             <p class="actions">
               <a class="button button--lime" href="#start">Make mine</a
@@ -110,7 +120,7 @@
           <h2>Add your workouts</h2>
           <p class="section-intro">
             Use an export from your app, screenshots or both. Doubles are only counted once. Make a
-            recap of the year, or of just the last month.
+            recap of the last month, 3 months, 6 months or a whole year.
           </p>
           <div class="start-columns">
             <div>
@@ -377,9 +387,11 @@
           </div>
           <p class="section-intro">
             Or start with your own kind of recap:
+            <a href="monthly-workout-recap.html">monthly recap</a>,
             <a href="strava-year-in-review.html">Strava year in review</a>,
             <a href="hevy-wrapped.html">Hevy wrapped</a>,
             <a href="strong-wrapped.html">Strong wrapped</a>,
+            <a href="apple-health-wrapped.html">Apple Health wrapped</a>,
             <a href="gym-wrapped.html">gym wrapped</a> or
             <a href="pilates-wrapped.html">pilates wrapped</a>.
           </p>
@@ -396,8 +408,18 @@
         <section class="questions">
           <h2>Good to know</h2>
           <details>
-            <summary>Can I make a monthly recap?</summary>
-            <p>Yes, at any time. Pick the last month, 3 months or 6 months, a year, or all time.</p>
+            <summary>Can I make a fitness wrapped without an app?</summary>
+            <p>
+              Yes. Year in Reps is a website, so there is nothing to install and no account. It
+              works on your phone or computer, for every sport.
+            </p>
+          </details>
+          <details>
+            <summary>Can I make a monthly workout recap?</summary>
+            <p>
+              Yes, at any time. Pick the last month, 3 months or 6 months, a year, or all time. See
+              <a href="monthly-workout-recap.html">what you get in a shorter recap</a>.
+            </p>
           </details>
           <details>
             <summary>Can I use screenshots?</summary>
@@ -450,7 +472,7 @@
             <p>
               There is no login here, only a number that goes up by one, so I never get to see who
               came by. That makes this the only place to say it: thank you for being here, and well
-              done for every single time you showed up this year.
+              done for every single time you showed up.
             </p>
             <p>
               If your recap made you smile, you can buy me a protein shake or leave a star on

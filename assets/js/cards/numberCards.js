@@ -154,7 +154,7 @@ export const workoutsCard = {
     let line = copy.perWeek(format.number(summary.sessionsPerWeek, 1));
     if (summary.sessionCount < 8 || summary.sessionsPerWeek < 1) {
       line = copy.few;
-    } else if (!summary.isUndated && summary.previousCount >= 5 && extra >= 5) {
+    } else if (!summary.isUndated && summary.previousCount >= 5 && extra > 0) {
       line = copy.growth(extra);
     }
     const bottom = painter.paragraph(line, { x: LEFT, y: lineY, size: 50, delay: 0.6 }) + 50;
