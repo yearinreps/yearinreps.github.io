@@ -108,7 +108,12 @@ async function continueFromHevy() {
   await store.addHevyAccount(answer.code ?? null, (entry, fraction) =>
     filesView.showProgress(entry, fraction),
   );
-  showNextStep();
+  const problem = document.querySelector('.file--failed');
+  if (problem) {
+    scrollToElement(problem, 'center');
+  } else {
+    showNextStep();
+  }
 }
 
 /** Connects the file input and drag and drop. */

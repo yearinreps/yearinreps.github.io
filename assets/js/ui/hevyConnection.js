@@ -50,14 +50,15 @@ export function offerHevy(store) {
 export function takeHevyAnswer() {
   const answer = new URLSearchParams(location.search);
   const state = answer.get('state');
-  if (!state) {
+  const error = answer.get('error');
+  const expected = sessionStorage.getItem(STATE_KEY);
+  if (!state && !(error && expected)) {
     return null;
   }
-  const expected = sessionStorage.getItem(STATE_KEY);
   sessionStorage.removeItem(STATE_KEY);
   history.replaceState(null, '', location.pathname);
-  if (answer.has('error')) {
-    return { error: 'declined' };
+  if (error) {
+    return { error: error === 'access_denied' ? 'declined' : 'failed' };
   }
   const code = answer.get('code');
   return code && state === expected ? { code } : { error: 'failed' };
