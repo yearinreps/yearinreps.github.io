@@ -39,7 +39,8 @@ export function plural(count, one, many) {
  * @param {object} figures Figures.
  * @returns {{label: string, value: string, detail: string}[]} Key figures.
  */
-export function listKeyFigures({ visitors, recaps, recapsPerHundred, perDay, busiest, week }) {
+export function listKeyFigures(figures) {
+  const { visitors, recaps, hevyRecaps, recapsPerHundred, perDay, busiest, week } = figures;
   return [
     { label: 'Visitors', value: formatNumber(visitors), detail: 'in total' },
     { label: 'Recaps created', value: formatNumber(recaps), detail: 'in total' },
@@ -59,20 +60,8 @@ export function listKeyFigures({ visitors, recaps, recapsPerHundred, perDay, bus
       value: formatNumber(busiest.visitors),
       detail: `visitors on ${formatDay(busiest.day)}`,
     },
+    { label: 'With Hevy login', value: formatNumber(hevyRecaps), detail: 'of all recaps' },
   ].filter(Boolean);
-}
-
-/**
- * Describes the recaps with a connected Hevy account. Only for the page, not for the picture.
- * @param {object} figures Figures.
- * @returns {{label: string, value: string, detail: string}} Key figure.
- */
-export function describeHevyRecaps({ hevyRecaps }) {
-  return {
-    label: 'With Hevy login',
-    value: formatNumber(hevyRecaps),
-    detail: 'of all recaps',
-  };
 }
 
 /**
@@ -80,6 +69,8 @@ export function describeHevyRecaps({ hevyRecaps }) {
  * @param {object} figures Figures.
  * @returns {string} Sentence.
  */
-export function describeTotals({ visitors, recaps }) {
-  return `${plural(visitors, 'visitor', 'visitors')} and ${plural(recaps, 'recap', 'recaps')} made on yearinreps.com.`;
+export function describeTotals({ visitors, recaps, hevyRecaps }) {
+  const totals = `${plural(visitors, 'visitor', 'visitors')} and ${plural(recaps, 'recap', 'recaps')}`;
+  const hevy = hevyRecaps ? `, ${formatNumber(hevyRecaps)} with a connected Hevy account` : '';
+  return `${totals} made on yearinreps.com${hevy}.`;
 }

@@ -31,7 +31,14 @@ function drawKeyFigures(painter, items) {
     const x = EDGE + index * (width + gap);
     painter.context.fillStyle = RULE;
     painter.context.fillRect(x, FIGURES_TOP, width, 3);
-    painter.paragraph(label, { x, y: FIGURES_TOP + 24, size: 25, weight: 600, color: NIGHT });
+    const labelSize = Math.min(25, 25 * (width / painter.textWidth(label, 25, 600)));
+    painter.paragraph(label, {
+      x,
+      y: FIGURES_TOP + 24,
+      size: labelSize,
+      weight: 600,
+      color: NIGHT,
+    });
     const size = Math.min(76, 76 * (width / painter.textWidth(value, 76, 800)));
     painter.paragraph(value, { x, y: FIGURES_TOP + 74, size, weight: 800, color: NIGHT });
     painter.paragraph(detail, {

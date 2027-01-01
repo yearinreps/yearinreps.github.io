@@ -7,14 +7,7 @@ import { byId, createElement } from '../ui/dom.js';
 import { canShare, download } from '../ui/exporter.js';
 import { drawGrowth, layOutChart, LINES } from './growthChart.js';
 import { drawReport, REPORT_HEIGHT, REPORT_WIDTH } from './report.js';
-import {
-  describeHevyRecaps,
-  describeTotals,
-  formatDay,
-  formatNumber,
-  listKeyFigures,
-  plural,
-} from './text.js';
+import { describeTotals, formatDay, formatNumber, listKeyFigures, plural } from './text.js';
 import { summarizeTotals } from './totals.js';
 
 const CODE_KEY = 'year-in-reps-stats-code';
@@ -100,7 +93,7 @@ function showMessage(message) {
 /** Shows the key figures. */
 function showKeyFigures() {
   byId('key-figures').replaceChildren(
-    ...[...listKeyFigures(figures), describeHevyRecaps(figures)].map(({ label, value, detail }) =>
+    ...listKeyFigures(figures).map(({ label, value, detail }) =>
       createElement('div', {}, [
         createElement('dt', { textContent: label }),
         createElement('dd', {}, [

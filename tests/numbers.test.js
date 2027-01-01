@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { COUNTERS, dayOf, isOwnSite, isRobot, readBaseline, toDays } from '../counter/src/rules.js';
 import { pickTicks } from '../assets/js/numbers/growthChart.js';
-import { describeHevyRecaps, describeTotals, listKeyFigures } from '../assets/js/numbers/text.js';
+import { describeTotals, listKeyFigures } from '../assets/js/numbers/text.js';
 import { summarizeTotals } from '../assets/js/numbers/totals.js';
 
 const BASELINE = { visitors: 100, recaps: 40 };
@@ -57,7 +57,7 @@ describe('stats page', () => {
     assert.equal(figures.recaps, 40);
     assert.equal(figures.busiest, null);
     assert.equal(figures.recapsPerHundred, null);
-    assert.equal(listKeyFigures(figures).length, 4);
+    assert.equal(listKeyFigures(figures).length, 5);
     assert.equal(figures.chart.length, 30);
     assert.equal(figures.growth.length, 2);
   });
@@ -71,13 +71,13 @@ describe('stats page', () => {
     const figures = summarizeTotals({ today: '2027-01-03', baseline: BASELINE, days });
     assert.equal(figures.visitors, 160);
     assert.equal(figures.hevyRecaps, 3);
-    assert.equal(describeHevyRecaps(figures).value, '3');
+    assert.equal(listKeyFigures(figures).at(-1).value, '3');
     assert.equal(figures.every.length, 6);
     assert.equal(figures.perDay, 10);
     assert.equal(figures.recapsPerHundred, 25);
     assert.equal(figures.busiest.day, '2026-12-30');
     assert.deepEqual(figures.growth.at(-1), { day: '2027-01-03', visitors: 160, recaps: 55 });
-    assert.equal(listKeyFigures(figures).length, 6);
+    assert.equal(listKeyFigures(figures).length, 7);
     assert.deepEqual(figures.today, { day: '2027-01-03', visitors: 0, recaps: 0, hevyRecaps: 0 });
     assert.deepEqual(figures.week, { visitors: 60, recaps: 15 });
     assert.equal(figures.previousWeek, null);
@@ -93,6 +93,10 @@ describe('stats page', () => {
 
   it('writes a sentence to share', () => {
     const sentence = '1,284 visitors and 1 recap made on yearinreps.com.';
-    assert.equal(describeTotals({ visitors: 1284, recaps: 1 }), sentence);
+    assert.equal(describeTotals({ visitors: 1284, recaps: 1, hevyRecaps: 0 }), sentence);
+    assert.match(
+      describeTotals({ visitors: 40, recaps: 12, hevyRecaps: 3 }),
+      /12 recaps made on yearinreps\.com, 3 with a connected Hevy account\.$/,
+    );
   });
 });
