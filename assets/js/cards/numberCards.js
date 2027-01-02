@@ -4,7 +4,7 @@
 import { compareWeight } from '../render/comparisons.js';
 import { drawAnimal } from '../render/animals.js';
 import { easeOut, FULL_TURN } from '../render/motion.js';
-import { CREAM, INK } from '../render/palettes.js';
+import { CREAM, INK, textAccent } from '../render/palettes.js';
 import {
   CARD_WIDTH,
   CONTENT_BOTTOM,
@@ -92,7 +92,7 @@ export const openingCard = {
     const gap = period.year ? 48 : 110;
     let y = TOP;
     lines.forEach((line, index) => {
-      const color = index ? palette.secondary : palette.primary;
+      const color = textAccent(palette, index ? 'secondary' : 'primary');
       const box = { x: LEFT, y, width: CONTENT_WIDTH, capHeight, color };
       y += painter.headline(line, { ...box, delay: 0.05 + index * 0.17 }) + gap;
     });
@@ -148,7 +148,7 @@ export const workoutsCard = {
     const lineY = drawBigNumber(painter, format.number(count), copy.unit(summary.sessionCount), {
       valueHeight: 400,
       unitHeight: 130,
-      unitColor: palette.primary,
+      unitColor: textAccent(palette, 'primary'),
     });
     const extra = summary.sessionCount - summary.previousCount;
     let line = copy.perWeek(format.number(summary.sessionsPerWeek, 1));
@@ -219,7 +219,7 @@ export const timeCard = {
     const y = drawBigNumber(painter, count, copy.unit(hours), {
       valueHeight: 330,
       unitHeight: 120,
-      unitColor: painter.palette.secondary,
+      unitColor: textAccent(painter.palette, 'secondary'),
     });
     let line = hours >= 6 ? copy.films(Math.round(hours / 2)) : copy.short;
     if (days) {
@@ -245,7 +245,7 @@ export const volumeCard = {
     const lineY = drawBigNumber(painter, count, copy.unit[format.units.weight], {
       valueHeight: 260,
       unitHeight: 104,
-      unitColor: painter.palette.secondary,
+      unitColor: textAccent(painter.palette, 'secondary'),
     });
     const comparison = compareWeight(summary.volumeKg);
     if (!comparison) {
@@ -312,7 +312,7 @@ export const distanceCard = {
     const y = drawBigNumber(painter, format.number(value), copy.unit[format.units.distance], {
       valueHeight: 280,
       unitHeight: 96,
-      unitColor: painter.palette.secondary,
+      unitColor: textAccent(painter.palette, 'secondary'),
     });
     const trip = TRIPS.filter(({ km }) => km <= kilometres).at(-1);
     if (trip) {
@@ -392,7 +392,7 @@ export const climbCard = {
       y: valueBottom,
       width: 760,
       capHeight: 84,
-      color: painter.palette.primary,
+      color: textAccent(painter.palette, 'primary'),
       delay: 0.2,
     });
     const line =

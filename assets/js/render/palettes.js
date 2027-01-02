@@ -13,6 +13,7 @@
  */
 export const INK = '#1A0A26';
 export const CREAM = '#FFF1DF';
+const LARGE_TEXT_CONTRAST = 3;
 
 /** @type {Palette[]} */
 export const PALETTES = [
@@ -41,7 +42,7 @@ export const PALETTES = [
     background: '#FF9ACD',
     text: '#3B0A35',
     primary: '#FFF04D',
-    secondary: '#E8341C',
+    secondary: '#B8200A',
     tertiary: '#5B2BE0',
     detail: '#FFF1DF',
     soft: '#F580BB',
@@ -115,6 +116,43 @@ export function paletteById(id) {
 function brightness(color) {
   const value = Number.parseInt(color.slice(1), 16);
   return ((value >> 16) * 299 + ((value >> 8) & 255) * 587 + (value & 255) * 114) / 1000;
+}
+
+/**
+ * Calculates the relative luminance of a colour, as defined in WCAG.
+ * @param {string} color Colour as #RRGGBB.
+ * @returns {number} Luminance from 0 to 1.
+ */
+function luminance(color) {
+  const [red, green, blue] = [1, 3, 5]
+    .map((start) => Number.parseInt(color.slice(start, start + 2), 16) / 255)
+    .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+/**
+ * Calculates the contrast between two colours, as defined in WCAG.
+ * @param {string} first Colour as #RRGGBB.
+ * @param {string} second Colour as #RRGGBB.
+ * @returns {number} Contrast from 1 to 21.
+ */
+export function contrast(first, second) {
+  const [light, dark] = [luminance(first), luminance(second)].sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+/**
+ * Picks an accent for large letters that stands out enough from the background.
+ * @param {Palette} palette Palette.
+ * @param {'primary' | 'secondary' | 'tertiary'} preferred Accent to use when it is readable.
+ * @returns {string} Colour as #RRGGBB.
+ */
+export function textAccent(palette, preferred) {
+  const names = [preferred, 'secondary', 'primary', 'tertiary', 'text'];
+  const readable = names.find(
+    (name) => contrast(palette[name], palette.background) >= LARGE_TEXT_CONTRAST,
+  );
+  return palette[readable];
 }
 
 /**

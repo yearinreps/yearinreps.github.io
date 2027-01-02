@@ -3,7 +3,7 @@
  */
 import { EQUIPMENT } from '../render/equipment.js';
 import { easeOut } from '../render/motion.js';
-import { readableOn } from '../render/palettes.js';
+import { readableOn, textAccent } from '../render/palettes.js';
 import { sumBy } from '../stats/collections.js';
 import { CARD_WIDTH, CONTENT_BOTTOM, CONTENT_WIDTH, LEFT, TOP } from './layout.js';
 
@@ -101,11 +101,11 @@ export const exercisesCard = {
     const copy = text.cards.exercises;
     const exercises = summary.topExercises.slice(0, 5);
     const colors = [
-      palette.primary,
+      textAccent(palette, 'primary'),
       palette.text,
-      palette.secondary,
+      textAccent(palette, 'secondary'),
       palette.text,
-      palette.tertiary,
+      textAccent(palette, 'tertiary'),
     ];
     const heights = [170, 118, 104, 96, 88];
     let y = painter.paragraph(copy.title, { x: LEFT, y: TOP, size: 60, weight: 700 }) + 44;

@@ -2,7 +2,7 @@
  * @file Cards about when and how regularly someone trains.
  */
 import { easeOut, FULL_TURN } from '../render/motion.js';
-import { CREAM } from '../render/palettes.js';
+import { CREAM, textAccent } from '../render/palettes.js';
 import { daypartOf } from '../stats/summary.js';
 import { drawBigNumber } from './numberCards.js';
 import {
@@ -29,7 +29,7 @@ export const weekdayCard = {
     const mostSessions = Math.max(...weekdays);
     let y = TOP;
     text.weekdays.forEach((day, index) => {
-      const color = index === favoriteWeekday ? palette.primary : palette.text;
+      const color = index === favoriteWeekday ? textAccent(palette, 'primary') : palette.text;
       const width = 230 + (CONTENT_WIDTH - 330) * (weekdays[index] / mostSessions);
       const delay = 0.1 + index * 0.07;
       painter.headline(day, { x: LEFT, y, width, capHeight: 108, color, delay });
@@ -86,7 +86,7 @@ export const clockCard = {
       y: TOP,
       width: CONTENT_WIDTH,
       capHeight: 150,
-      color: palette.primary,
+      color: textAccent(palette, 'primary'),
       delay: 0.05,
     });
     painter.paragraph(copy.line, {
@@ -193,7 +193,7 @@ export const streakCard = {
     const lineY = drawBigNumber(painter, format.number(count), copy.unit[unit](count), {
       valueHeight: 380,
       unitHeight: 104,
-      unitColor: palette.secondary,
+      unitColor: textAccent(palette, 'secondary'),
     });
     const top =
       painter.paragraph(copy.line[unit], { x: LEFT, y: lineY, size: 50, delay: 0.6 }) + 60;
